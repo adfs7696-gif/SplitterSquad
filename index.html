@@ -38,6 +38,8 @@ fieldset input:checked+span{background:#ffd23f}
 fieldset input:focus-visible+span{outline:4px solid #db546b}
 .haken a{color:#2b2966;font-weight:800}
 .haken{display:flex;gap:10px;align-items:flex-start}.haken input{width:22px;height:22px;flex:none}
+body.spielt>*:not(#welt):not(#spielui){visibility:hidden}
+#spielui{position:fixed;inset:0;z-index:10;pointer-events:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -302,7 +304,7 @@ for(let i=0;i<40;i++){ // Schmetterlinge
 }
 for(let i=0;i<7;i++){ // Entenfamilie
  const gr=i<2?1.3:.7;
- const g=tier((g,t)=>{const a=t*.09-i*.11;g.position.set(Math.cos(a)*17,-.3+Math.sin(t*3+i)*.08,Math.sin(a)*17);g.rotation.y=-a});
+ const g=tier((g,t)=>{const a=t*.09-i*.11;g.position.set(Math.cos(a)*11,-.3+Math.sin(t*3+i)*.08,Math.sin(a)*11);g.rotation.y=-a});
  const c=i<2?0xffffff:0xffe35a;
  teil(g,c,0,.3,0,.6,.5,.9);teil(g,c,0,.95,.6,.38,.38,.38);teil(g,0xff9a1f,0,.9,1,.18,.1,.25);g.scale.setScalar(gr*1.4);
 }
@@ -316,6 +318,7 @@ for(let i=0;i<120;i++){ // fallende Blätter
  const g=tier((g,t)=>{const y=12-(t*1.2+p)%12;g.position.set(Math.cos(a)*r+Math.sin(t+p)*2,y,Math.sin(a)*r);g.rotation.set(t*2+p,p,t+p)});
  const m=neu(new THREE.CircleGeometry(.22,5),i%2?0xd9a521:0x7fbf3a,0,0,0,g);m.material.side=THREE.DoubleSide;
 }
+const vorDeko=sz.children.length;
 // Zwei Träger laufen mit einer Glasplatte im Oval über das Holzdeck
 const box=(b,h,t,c,x,y,z,p)=>neu(new THREE.BoxGeometry(b,h,t),c,x,y,z,p);
 for(let i=0;i<20;i++)box(.85,.3,9,i%2?0x8a5a35:0x9c6a40,-8.55+i*.9,-.35,22);
@@ -373,6 +376,7 @@ tiere.push(t=>{
   }
  });
 });
+const deko=sz.children.slice(vorDeko);window.welt={sz,cam,deko};
 // Himmel mit Sonne und weichen Wolken
 const zeit={value:0};
 const himmel=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({
@@ -433,95 +437,98 @@ addEventListener("resize",groesse);groesse();
 const ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function bild(t){
  const a=ruhig?0:Math.sin(t*.00008)*.5;
- cam.position.set(Math.sin(a)*54,11,Math.cos(a)*54);cam.lookAt(0,4,0);
+ if(!window.spielSchritt){cam.position.set(Math.sin(a)*54,11,Math.cos(a)*54);cam.lookAt(0,4,0)}
  wind.value=ruhig?0:t*.002;
  for(const f of tiere)f(t*.001);
+ if(window.spielSchritt)window.spielSchritt(t);
  zeit.value=ruhig?0:t*.001;
- if(!window.imSpiel)r.render(sz,cam);requestAnimationFrame(bild);
+ r.render(sz,cam);requestAnimationFrame(bild);
 }
 requestAnimationFrame(bild);
 })();
 </script>
 <script>
-// SplitterSquad Obby
+// SplitterSquad Obby: Rundkurs über den See, mitten in der Lobby-Landschaft
 function starteObby(){
- const zurueckLobby=()=>{document.getElementById("start").disabled=false;document.getElementById("status").textContent=""};
- let r;try{r=new THREE.WebGLRenderer({antialias:true})}catch(e){zurueckLobby();document.getElementById("status").textContent="3D konnte nicht gestartet werden.";return}
- window.imSpiel=true;
- const el=(tag,css,text,eltern)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;eltern.appendChild(e);return e};
- const box=el("div","position:fixed;inset:0;z-index:10;touch-action:none;user-select:none;-webkit-user-select:none","",document.body);
- r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);
- const sz=new THREE.Scene();sz.background=new THREE.Color(0x8fd3fa);sz.fog=new THREE.Fog(0x8fd3fa,35,90);
- const cam=new THREE.PerspectiveCamera(65,1,.1,200);
- sz.add(new THREE.HemisphereLight(0xffffff,0x665577,.8));
- const sonne=new THREE.DirectionalLight(0xffffff,.6);sonne.position.set(5,10,7);sz.add(sonne);
- const quader=(w,h,d,farbe,x,y,z,eltern=sz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:farbe}));m.position.set(x,y,z);eltern.add(m);return m};
- quader(300,1,300,0xff5a1f,0,-12,-50);
-
- // Map: Mitte x, Oberkante y, Mitte z, Breite, Tiefe, Farbe, Extras
+ const status=document.getElementById("status"),knopfStart=document.getElementById("start");
+ const zurueck=()=>{knopfStart.disabled=false};
+ if(!window.welt){status.textContent="Die 3D-Landschaft konnte nicht geladen werden.";zurueck();return}
+ const{sz,cam,deko}=window.welt,T=THREE,R=21,H=.6;
+ const spiel=new T.Group();sz.add(spiel);deko.forEach(o=>o.visible=false);document.body.classList.add("spielt");
+ // Kurs-Koordinaten (gerade) auf den Kreis im See biegen
+ const winkel=z=>Math.PI/2-z/R;
+ const ort=(x,y,z,ziel=new T.Vector3())=>{const a=winkel(z);return ziel.set(Math.cos(a)*(R-x),y+H,Math.sin(a)*(R-x))};
+ const dreh=z=>Math.PI-winkel(z);
+ function textur(grund,strich,quer){const c=document.createElement("canvas");c.width=c.height=256;const k=c.getContext("2d");
+  k.fillStyle=grund;k.fillRect(0,0,256,256);
+  for(let i=0;i<2500;i++){k.fillStyle=`rgba(${Math.random()<.5?"0,0,0":"255,255,255"},${Math.random()*.16})`;k.fillRect(Math.random()*256,Math.random()*256,quer?24:4,quer?2:4)}
+  k.fillStyle=strich;for(let y=0;y<256;y+=64){k.fillRect(0,y,256,3);if(!quer)for(let x=(y/64%2)*40;x<256;x+=80)k.fillRect(x,y,3,64)}
+  return new T.MeshLambertMaterial({map:new T.CanvasTexture(c)})}
+ const holz=textur("#8b5e3a","#3d2616",true),stein=textur("#8d8a84","#4c4a46"),moos=textur("#66784a","#3b4530"),gold=textur("#d9a62b","#8a6410"),glut=new T.MeshBasicMaterial({color:0xff4a12});
+ const netz=(geo,mat,x,y,z,eltern)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);eltern.add(m);return m};
  const teile=[];
- function teil(x,y,z,w,d,farbe,extra={},h=1){const m=quader(w,h,d,farbe,x,y-h/2,z);teile.push({m,w,h,d,x0:x,dx:0,...extra})}
- teil(0,0,0,8,8,0x55b86a);
- teil(0,0,-9,4,4,0x4b8fe0);
- teil(0,.5,-15.5,3,3,0x9b6be0);
- teil(2,1,-21.5,3,3,0xe06bb0);
- teil(0,1,-28.5,6,5,0xffd23f,{cp:true});
- teil(0,1,-39,.9,11,0xb98555);
- teil(0,1,-49,4,4,0x4b8fe0);
- teil(0,1,-56,4,8,0x8890a0);
- teil(0,1.5,-56,4,1,0xff2a2a,{lava:true},.5);
- teil(0,1,-65,6,5,0xffd23f,{cp:true});
- teil(0,1,-72.5,4,4,0x2fc4c0,{weite:3,takt:1.1});
- teil(0,1,-79.5,4,4,0x2fc4c0,{weite:-3,takt:1.1});
- teil(0,1.5,-87,3,4,0x9b6be0);
- teil(0,2,-95,6,6,0xffc400,{ziel:true});
- for(const x of[-2.5,2.5])quader(.3,4,.3,0xffffff,x,4,-96);
- quader(5.3,1,.3,0xff4f81,0,6,-96);
+ function teil(x,y,z,w,d,mat,extra={},h=.6){
+  const m=netz(new T.BoxGeometry(w,h,d),mat,0,0,0,spiel),t={m,w,h,d,x,x0:x,y:y-h/2,z,dx:0,...extra};
+  ort(t.x,t.y,t.z,m.position);m.rotation.y=dreh(z);teile.push(t);
+  if(!t.weite&&!t.lava)netz(new T.CylinderGeometry(.22,.3,y+H+2,8),holz,0,-(y+H+2)/2-h/2+.1,0,m);
+ }
+ teil(0,0,0,6,8,holz);teil(0,0,-9,4,4,stein);teil(0,.5,-15.5,3,3,moos);teil(2,1,-21.5,3,3,stein);
+ teil(0,1,-28.5,5,5,gold,{cp:true});teil(0,1,-39,.9,11,holz);teil(0,1,-49,4,4,moos);
+ teil(0,1,-56,4,8,stein);teil(0,1.5,-56,4,1,glut,{lava:true},.5);teil(0,1,-65,5,5,gold,{cp:true});
+ teil(0,1,-72.5,4,4,holz,{weite:3,takt:1.1});teil(0,1,-79.5,4,4,holz,{weite:-3,takt:1.1});
+ teil(0,1.5,-87,3,4,moos);teil(0,2,-95,6,6,gold,{ziel:true});
 
  // Spielfigur
- const figur=new THREE.Group();sz.add(figur);
- quader(.7,.8,.45,0xb83a32,0,1.05,0,figur);
- quader(.5,.5,.5,0xf2c29a,0,1.72,0,figur);
- quader(.55,.18,.55,0xffd23f,0,2.05,0,figur);
- const beine=[-.18,.18].map(x=>{const g=new THREE.Group();g.position.set(x,.65,0);figur.add(g);quader(.28,.65,.3,0x24304a,0,-.32,0,g);return g});
+ const farbe=c=>new T.MeshLambertMaterial({color:c});
+ const haut=farbe(0xd9a07a),hemd=farbe(0x2f5f9e),hose=farbe(0x33384a),haar=farbe(0x2c1b10),schuh=farbe(0x1e1a18),dunkel=farbe(0x151515);
+ const kugel=(r,m,x,y,z,el,sx=1,sy=1,s_z=1)=>{const k=netz(new T.SphereGeometry(r,20,14),m,x,y,z,el);k.scale.set(sx,sy,s_z);return k};
+ const rohr=(o,u,l,m,y,el)=>netz(new T.CylinderGeometry(o,u,l,12),m,0,y,0,el);
+ const figur=new T.Group();spiel.add(figur);
+ rohr(.3,.21,.7,hemd,1.25,figur).scale.z=.65;kugel(.3,hemd,0,1.58,0,figur,1,.4,.65);kugel(.22,hose,0,.9,0,figur,1,.7,.7);
+ rohr(.08,.09,.18,haut,1.72,figur);kugel(.21,haut,0,1.95,0,figur,.92,1.12,.95);kugel(.225,haar,0,2.03,-.03,figur,1,.9,1);
+ kugel(.045,haut,0,1.93,.21,figur,.8,1.2,1);for(const s of[-1,1]){kugel(.026,dunkel,s*.075,1.98,.187,figur);kugel(.05,haut,s*.2,1.95,0,figur,.6,1.2,.8)}
+ const glied=(x,y,r,l1,l2,m1,m2,ende)=>{const a=new T.Group();a.position.set(x,y,0);figur.add(a);kugel(r,m1,0,0,0,a);rohr(r,r*.8,l1,m1,-l1/2,a);
+  const b=new T.Group();b.position.y=-l1;a.add(b);kugel(r*.8,m1,0,0,0,b);rohr(r*.8,r*.6,l2,m2,-l2/2,b);ende(b,l2);return{a,b}};
+ const beine=[-.13,.13].map(x=>glied(x,.9,.12,.42,.42,hose,hose,(b,l)=>kugel(.11,schuh,0,-l,.07,b,1,.7,1.7)));
+ const arme=[-.37,.37].map(x=>glied(x,1.52,.09,.32,.3,hemd,haut,(b,l)=>kugel(.07,haut,0,-l-.04,0,b,.9,1.2,.7)));
+ const schatten=netz(new T.CircleGeometry(.4,20),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}),0,0,0,spiel);schatten.rotation.x=-Math.PI/2;
 
- const info=el("div","position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;text-align:center;font:800 1.3rem Nunito,sans-serif;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none","",box);
- const knopf=(text,css,eltern=box)=>el("button","position:absolute;"+css,text,eltern);
+ const box=document.createElement("div");box.id="spielui";document.body.appendChild(box);
+ const el=(tag,css,text,eltern=box)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;eltern.appendChild(e);return e};
+ const info=el("div","position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;font:800 1.3rem Nunito,sans-serif;color:#fff;text-shadow:0 2px 4px #000");
+ const knopf=(text,css)=>el("button","position:absolute;pointer-events:auto;touch-action:none;"+css,text);
  const tasten={};
  const halte=(b,code)=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);tasten[code]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>tasten[code]=false};
  if(matchMedia("(pointer:coarse)").matches){
-  [["▲","KeyW",80,140],["▼","KeyS",80,20],["◀","KeyA",14,80],["▶","KeyD",146,80]].forEach(([t,c,l,b])=>halte(knopf(t,`left:${l}px;bottom:${b}px;width:60px;height:56px;padding:0`),c));
+  [["▲","KeyW",80,140],["▼","KeyS",80,20],["◀","KeyA",14,80],["▶","KeyD",146,80]].forEach(([t,c,l,b])=>halte(knopf(t,`left:${l}px;bottom:${b}px;width:60px;height:56px`),c));
   halte(knopf("Sprung","right:18px;bottom:50px;width:100px;height:100px;border-radius:50%"),"Space");
  }
  const taste=e=>{if(/^(Key[WASD]|Arrow|Space)/.test(e.code)){e.preventDefault();tasten[e.code]=e.type==="keydown"}};
  addEventListener("keydown",taste);addEventListener("keyup",taste);
- const groesse=()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
- addEventListener("resize",groesse);groesse();
 
  const p={x:0,y:0,z:0,vy:0,boden:null};
- let start={x:0,y:0,z:0},zeit=0,uhr=0,tode=0,fertig=false,letzt=null,laeuft=true,ende=null;
- const zumStart=()=>{Object.assign(p,start,{vy:0,boden:null})};
+ let start={x:0,y:0,z:0},zeit=0,uhr=0,tode=0,fertig=false,letzt=null,blick=Math.PI,ende=null;
+ const zumStart=()=>Object.assign(p,start,{vy:0,boden:null});
  function beenden(){
-  laeuft=false;window.imSpiel=false;
-  removeEventListener("keydown",taste);removeEventListener("keyup",taste);removeEventListener("resize",groesse);
-  r.dispose();r.forceContextLoss();box.remove();zurueckLobby();
+  window.spielSchritt=null;sz.remove(spiel);box.remove();deko.forEach(o=>o.visible=true);document.body.classList.remove("spielt");
+  removeEventListener("keydown",taste);removeEventListener("keyup",taste);zurueck();
  }
  knopf("✕ Lobby","right:10px;top:calc(50px + env(safe-area-inset-top));padding:8px 12px").onclick=beenden;
  function gewonnen(){
   fertig=true;
-  ende=el("div","position:absolute;left:50%;top:40%;translate:-50% -50%;background:#fff;border-radius:20px;padding:22px;text-align:center;width:min(90%,340px);display:grid;gap:14px","",box);
+  ende=el("div","position:absolute;left:50%;top:40%;translate:-50% -50%;background:#fff;border-radius:20px;padding:22px;width:min(90%,340px);display:grid;gap:14px;pointer-events:auto");
   el("b","font-size:1.5rem",`Geschafft! ${uhr.toFixed(1)} s, ${tode}× gefallen`,ende);
   el("button","","Nochmal",ende).onclick=()=>{start={x:0,y:0,z:0};uhr=tode=0;fertig=false;ende.remove();zumStart()};
   el("button","","Zurück zur Lobby",ende).onclick=beenden;
  }
- // Überschneidet die Figur dieses Teil?
- const trifft=t=>{const m=t.m.position;return Math.abs(p.x-m.x)<t.w/2+.3&&Math.abs(p.z-m.z)<t.d/2+.3&&p.y<m.y+t.h/2-.01&&p.y+1.8>m.y-t.h/2};
+ const trifft=t=>Math.abs(p.x-t.x)<t.w/2+.25&&Math.abs(p.z-t.z)<t.d/2+.25&&p.y<t.y+t.h/2-.0001&&p.y+1.8>t.y-t.h/2;
+ let vx=0,vz=0;
  function schritt(dt){
   zeit+=dt;if(!fertig)uhr+=dt;
-  for(const t of teile)if(t.weite){const x=t.x0+Math.sin(zeit*t.takt)*t.weite;t.dx=x-t.m.position.x;t.m.position.x=x}
+  for(const t of teile)if(t.weite){const x=t.x0+Math.sin(zeit*t.takt)*t.weite;t.dx=x-t.x;t.x=x;ort(x,t.y,t.z,t.m.position)}
   if(p.boden)p.x+=p.boden.dx;
-  let vx=(tasten.KeyD||tasten.ArrowRight?1:0)-(tasten.KeyA||tasten.ArrowLeft?1:0);
-  let vz=(tasten.KeyS||tasten.ArrowDown?1:0)-(tasten.KeyW||tasten.ArrowUp?1:0);
+  vx=(tasten.KeyD||tasten.ArrowRight?1:0)-(tasten.KeyA||tasten.ArrowLeft?1:0);
+  vz=(tasten.KeyS||tasten.ArrowDown?1:0)-(tasten.KeyW||tasten.ArrowUp?1:0);
   if(fertig)vx=vz=0;
   const l=Math.hypot(vx,vz)||1;vx*=7/l;vz*=7/l;
   if(tasten.Space&&p.boden&&!fertig){p.vy=9;p.boden=null}
@@ -530,28 +537,26 @@ function starteObby(){
   for(const t of teile){
    if(!trifft(t))continue;
    if(t.lava){tode++;zumStart();return}
-   const oben=t.m.position.y+t.h/2;
-   if(p.vy<=0&&vorher>=oben-.05){
-    p.y=oben;p.vy=0;p.boden=t;
-    if(t.cp)start={x:t.m.position.x,y:oben,z:t.m.position.z};
-    if(t.ziel&&!fertig)gewonnen();
-   }
+   const oben=t.y+t.h/2;
+   if(p.vy<=0&&vorher>=oben-.05){p.y=oben;p.vy=0;p.boden=t;if(t.cp)start={x:t.x,y:oben,z:t.z};if(t.ziel&&!fertig)gewonnen()}
   }
-  if(p.y<-8){tode++;zumStart()}
-  if(vx||vz){figur.rotation.y=Math.atan2(vx,vz);const a=Math.sin(zeit*12)*.7;beine[0].rotation.x=a;beine[1].rotation.x=-a}
-  else beine[0].rotation.x=beine[1].rotation.x=0;
+  if(p.y<-1.2){tode++;zumStart()} // ins Wasser gefallen
  }
- function bild(t){
-  if(!laeuft)return;
+ const auge=new T.Vector3(),mitte=new T.Vector3();
+ window.spielSchritt=t=>{
   let rest=letzt===null?0:Math.min((t-letzt)/1000,.1);letzt=t;
-  while(rest>0){const dt=Math.min(rest,1/120);schritt(dt);rest-=dt}
-  figur.position.set(p.x,p.y,p.z);
-  cam.position.set(p.x*.7,p.y+5,p.z+8.5);cam.lookAt(p.x,p.y+1,p.z-3);
+  const n=Math.ceil(rest*120-.001);for(let i=0;i<n;i++)schritt(rest/n);
+  if(vx||vz)blick=Math.atan2(vx,vz);
+  ort(p.x,p.y,p.z,figur.position);figur.rotation.y=dreh(p.z)+blick;
+  const lauf=vx||vz?Math.sin(zeit*11):0,luft=!p.boden;
+  beine.forEach((b,i)=>{const s=i?-1:1;b.a.rotation.x=luft?-.4*s-.2:lauf*s*.75;b.b.rotation.x=luft?.8:Math.max(0,lauf*s)*1.1});
+  arme.forEach((a,i)=>{const s=i?1:-1;a.a.rotation.x=luft?-.5:lauf*s*.6;a.a.rotation.z=s*(luft?1:.08);a.b.rotation.x=-.35});
+  const unter=teile.find(u=>!u.lava&&Math.abs(p.x-u.x)<u.w/2&&Math.abs(p.z-u.z)<u.d/2&&p.y>=u.y+u.h/2-.05);
+  schatten.visible=!!unter;if(unter)ort(p.x,unter.y+unter.h/2+.02,p.z,schatten.position);
+  cam.position.copy(ort(p.x*.6,p.y+3.8,p.z+7,auge));cam.lookAt(ort(p.x*.8,p.y+1,p.z-4,mitte));
   info.textContent=`⏱ ${uhr.toFixed(1)} s · Stürze: ${tode}`;
-  r.render(sz,cam);requestAnimationFrame(bild);
- }
+ };
  document.activeElement.blur();
- requestAnimationFrame(bild);
 }
 </script>
 </body>
