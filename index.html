@@ -1,605 +1,292 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SplitterSquad – Lobby</title>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zwei Lichter</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#10294a;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;text-align:center;background:linear-gradient(#2b2966,#db546b 45%,#ff8c40 70%) fixed}
-h1{font:400 clamp(2.6rem,11vw,5.5rem)/1 "Lilita One",Impact,sans-serif;color:#fff;text-shadow:0 6px 0 #10294a}
-button{font:800 1rem Nunito,system-ui,sans-serif;border:3px solid #10294a;border-radius:12px;color:#10294a;background:#ffd23f;cursor:pointer;box-shadow:0 5px 0 #10294a}
-button:active{translate:0 4px;box-shadow:0 1px 0 #10294a}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#status{min-height:1.5em;font-weight:800;font-size:1.15rem;color:#fff;text-shadow:0 2px 4px #10294a}
-#start{font-size:1.6rem;padding:16px 56px}
-#land{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-.wolke{animation:zieh 40s ease-in-out infinite alternate}
-@keyframes zieh{to{transform:translateX(120px)}}
-#welt{position:fixed;top:0;left:0;z-index:-1}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--night:#0d1033;--mist:#e9e6ff;--amber:#ffb45c;--cyan:#5ce8e0}
+*{box-sizing:border-box;margin:0}
+body{overflow:hidden;background:var(--night);color:var(--mist);font:500 16px/1.5 Nunito,system-ui,sans-serif;user-select:none}
+canvas{display:block}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8vw;background:linear-gradient(90deg,#0d1033f2 25%,#0d103300 80%);overflow:auto}
+h1{font:600 clamp(42px,8vw,92px)/1 Fraunces,Georgia,serif}
+#menu p{max-width:42ch}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button,input{font:800 16px Nunito,system-ui,sans-serif;border-radius:30px;padding:12px 22px;border:2px solid var(--amber);background:var(--amber);color:var(--night);cursor:pointer}
+input{background:transparent;color:var(--mist);border-color:var(--cyan);width:170px;text-transform:uppercase;cursor:text}
+#join{background:var(--cyan);border-color:var(--cyan)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#status{min-height:3em;font-weight:800}
+#hud{position:fixed;inset:14px 16px auto;display:none;justify-content:space-between;gap:12px;align-items:start;pointer-events:none;text-shadow:0 2px 8px #000}
+#hud b{font:600 22px Fraunces,Georgia,serif;display:block}
+#mic,#swap,#out{pointer-events:auto}
 [hidden]{display:none!important}
-#hallo{color:#fff;font-weight:800;text-shadow:0 2px 4px #10294a}
-#einstellungen,#abbrechen,#abmelden,#loeschen,#speichern{padding:10px 16px}
-#loeschen{background:#ff8a80}
-#meldung:empty{display:none}
-#anmelden{font-size:1.2rem;padding:14px 28px}
-#willkommen{position:fixed;inset:0;z-index:5;overflow:auto;padding:24px 14px;background:#10294ab3}
-#profil{max-width:560px;margin:auto;background:#fff;border-radius:22px;padding:22px;display:grid;gap:12px;text-align:left}
-#profil h2{font:400 2rem "Lilita One",Impact,sans-serif;text-align:center}
-#profil input:not([type=checkbox]),#profil select{display:block;width:100%;margin-top:4px;font:inherit;padding:10px;border:3px solid #10294a;border-radius:12px;background:#fff;color:#10294a}
-fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px}legend{margin-bottom:6px}
-fieldset label{flex:1 1 40%;position:relative}
-fieldset input{position:absolute;opacity:0}
-fieldset span{display:block;text-align:center;padding:10px;border:3px solid #10294a;border-radius:12px;cursor:pointer}
-fieldset input:checked+span{background:#ffd23f}
-fieldset input:focus-visible+span{outline:4px solid #db546b}
-.haken a{color:#2b2966;font-weight:800}
-.haken{display:flex;gap:10px;align-items:flex-start}.haken input{width:22px;height:22px;flex:none}
-body.spielt>*:not(#welt):not(#spielui){visibility:hidden}
-#spielui{position:fixed;inset:0;z-index:10;pointer-events:none;user-select:none;-webkit-user-select:none}
+#play{display:grid;gap:14px}
+#solo,#out,#swap{background:transparent;color:var(--mist);border-color:var(--mist)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}
 </style>
 </head>
 <body>
-<svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="930" cy="190" r="100" fill="#fff3b0" opacity=".45"/><circle cx="930" cy="190" r="62" fill="#ffe36e"/><g class="wolke" fill="#fff"><path d="M150 180q10-50 65-40 30-45 80-10 60-5 55 50z"/><path d="M620 110q10-35 45-28 25-30 60-5 40 0 38 33z"/></g><path d="M0 520L220 270 390 470 600 230 850 500 1020 320 1200 480V800H0z" fill="#7d9fd1"/><path d="M220 270l55 63-35-10-25 22-22-18-27 12zM600 230l62 67-37-12-28 26-24-22-30 10zM1020 320l52 46-35-7-22 20-20-18-24 8z" fill="#fff"/><path d="M0 500Q200 420 450 510T900 490T1200 470V800H0z" fill="#69bd72"/><path d="M30 510l26-75 26 75zM78 510l26-75 26 75zM126 510l26-75 26 75zM174 510l26-75 26 75zM222 510l26-75 26 75zM270 510l26-75 26 75zM318 510l26-75 26 75z" fill="#2f8a5b"/><path d="M870 505l29-82 29 82zM916 505l29-82 29 82zM962 505l29-82 29 82zM1008 505l29-82 29 82zM1054 505l29-82 29 82zM1100 505l29-82 29 82zM1146 505l29-82 29 82z" fill="#2f8a5b"/><path d="M0 560Q300 500 600 560T1200 540V800H0z" fill="#4bb0e3"/><path d="M180 590h120M760 575h150M480 615h90" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M0 640Q250 590 600 650T1200 620V800H0z" fill="#4fa84f"/><path d="M20 720l52-150 52 150zM75 720l52-150 52 150zM1080 720l52-150 52 150zM1140 720l52-150 52 150z" fill="#1f6b45"/></svg>
-<div id="willkommen" hidden>
-<form id="profil">
-<h2 id="titel">Willkommen bei SplitterSquad!</h2>
-<label>Dein Name<input id="name" required maxlength="30" autocomplete="given-name"></label>
-<label>Benutzername<input id="nick" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_ÄÖÜäöüß]+" title="Buchstaben, Zahlen und _"></label>
-<fieldset><legend>Wie sollen wir dich ansprechen?</legend>
-<label><input type="radio" name="anrede" value="Herr" required><span>Herr</span></label>
-<label><input type="radio" name="anrede" value="Frau"><span>Frau</span></label>
-<label><input type="radio" name="anrede" value="Herr/Frau"><span>Beides</span></label>
-<label><input type="radio" name="anrede" value="nick"><span>Nur Benutzername</span></label>
-</fieldset>
-<label class="haken" id="zustimmung"><input type="checkbox" id="ok" required><span>Ich stimme den <a href="richtlinien.html" target="_blank" rel="noopener">Richtlinien</a> zu.</span></label>
-<button id="speichern">Weiter</button>
-<button type="button" id="abbrechen">Abbrechen</button>
-<button type="button" id="abmelden">Abmelden</button>
-<button type="button" id="loeschen">Konto löschen</button>
-<p id="meldung" aria-live="polite"></p>
-</form>
+<div id="menu">
+  <h1>Zwei Lichter</h1>
+  <p>Zwei Laternengeister, schwebende Inseln, eine Nacht. Allein kommt keiner rüber: Haltet füreinander die Brücken, sammelt alle Sterne und geht gemeinsam durchs Tor.</p>
+  <button id="login" style="align-self:start">Mit Google anmelden</button>
+  <div id="play" hidden>
+  <b id="hello"></b>
+  <div class="row"><button id="solo">Solo spielen</button><button id="host">Raum erstellen</button></div>
+  <div class="row"><input id="code" maxlength="5" placeholder="Code" aria-label="Raumcode"><button id="join">Beitreten</button></div>
+  <div class="row"><button id="out">Abmelden</button></div>
+  </div>
+  <p id="status">Am besten mit Kopfhörern spielen.</p>
+  <p>WASD oder Pfeile: laufen. Leertaste: springen. Maus ziehen: Kamera. M: Mikro an/aus. Solo: Tab wechselt den Geist.</p>
 </div>
-<h1>SplitterSquad</h1>
-<button id="anmelden" hidden>Mit Google anmelden</button>
-<p id="hallo" hidden></p>
-<button id="start" hidden>Spielen</button>
-<button id="einstellungen" hidden>⚙ Einstellungen</button>
-<p id="status" aria-live="polite"></p>
-
+<div id="hud"><div><b id="lvl"></b><span id="info"></span></div><button id="mic">Mikro an</button><button id="swap" hidden>Geist wechseln (Tab)</button></div>
+<div id="toast"></div>
+<audio id="voice" autoplay></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-$("start").onclick=()=>{
- $("start").disabled=true;
- let t=3;
- const tick=()=>{
-  if(t>0){$("status").textContent=`Start in ${t--} …`;setTimeout(tick,1000)}
-  else{$("status").textContent="";starteObby()}
- };
- tick();
-};
+const $=id=>document.getElementById(id), V=THREE.Vector3;
+
+// Szene
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.outputEncoding=THREE.sRGBEncoding;
+document.body.prepend(R.domElement);
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,600);
+scene.fog=new THREE.FogExp2(0x1c2058,.012);
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)};
+
+const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,fog:false,
+  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.16,.19,.42),vec3(.025,.03,.13),smoothstep(-.05,.6,h));c+=vec3(.25,.09,.18)*exp(-abs(h)*9.);gl_FragColor=vec4(c,1.);}'}));
+scene.add(sky);
+function points(n,spread,color,size,sphere){
+  const a=[];for(let i=0;i<n;i++){let v=new V(Math.random()-.5,Math.random()-.5,Math.random()-.5);
+    if(sphere){v.normalize().multiplyScalar(spread);v.y=Math.abs(v.y)}else v.multiply(new V(spread,14,spread));a.push(v)}
+  const p=new THREE.Points(new THREE.BufferGeometry().setFromPoints(a),new THREE.PointsMaterial({color,size,fog:!sphere,transparent:true,opacity:.85,depthWrite:false}));
+  scene.add(p);return p}
+points(900,280,0xffffff,1.1,true);
+const flies=points(180,60,0xd8ff8a,.13);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(9,32,32),new THREE.MeshBasicMaterial({color:0xfff1d6,fog:false}));
+moon.position.set(-90,80,-220);scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x8c9cff,0x2a1b3d,.75));
+const sun=new THREE.DirectionalLight(0xbfd0ff,.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});sun.shadow.bias=-.0005;
+scene.add(sun,sun.target);
+
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffff88');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+function glow(color,s){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));m.scale.set(s,s,1);return m}
+const mat=(color,o={})=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:.85},o));
+function mesh(geo,m,x,y,z,parent){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+
+// Level: Inseln [x,z,breite,tiefe,höhe], Brücken [x,z,b,t,schalter], Schalter [x,z,h,nr]
+const LEVELS=[
+ {name:'Die erste Brücke',isl:[[0,0,12,12,0],[0,-21,12,12,0]],bri:[[0,-10.5,2.4,9,0]],
+  pla:[[-4,-3,0,0],[4,-18,0,0]],star:[[4,3,0],[-4,-24,0],[0,-10.5,0]],goal:[0,-24,0]},
+ {name:'Der wandernde Stein',isl:[[0,0,12,12,0],[0,-21,12,12,0],[0,-39,10,10,2]],bri:[[0,-10.5,2.4,9,0]],
+  pla:[[4,0,0,0],[-4,-19,0,0]],mov:[[0,-28.5,-32.5,0,2]],star:[[-4,4,0],[4,-24,0],[0,-30.5,1.6],[3,-40,2]],goal:[0,-41,2]},
+ {name:'Getrennte Wege',isl:[[0,0,18,8,0],[-6,-19,6,8,0],[6,-19,6,8,0],[0,-29,18,8,0]],
+  bri:[[-6,-9.5,2,11,0],[6,-9.5,2,11,1]],pla:[[6,0,0,0],[-6,-19,0,1]],
+  star:[[-6,-9.5,0],[6,-9.5,0],[-8,-31,0],[8,-31,0]],goal:[0,-30,0]}
+];
+let world,L,solids,plates,stars,bridges,movers,portal,level=0;
+const sparks=[];
+
+function island(x,z,w,d,top){
+  mesh(new THREE.BoxGeometry(w,.35,d),mat(0x3f8f6b),x,top-.175,z,world);
+  mesh(new THREE.BoxGeometry(w*.97,.8,d*.97),mat(0x6b4a5e),x,top-.75,z,world);
+  const g=new THREE.ConeGeometry(.68,4.5,9,3),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const k=1+Math.sin(p.getX(i)*31+p.getY(i)*7+p.getZ(i)*17)*.18;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}
+  g.computeVertexNormals();
+  const rock=mesh(g,mat(0x443052,{flatShading:true}),x,top-3.4,z,world);rock.rotation.x=Math.PI;rock.scale.set(w*.95,1,d*.95);
+  for(let i=0;i<w*d*.7;i++){const c=mesh(new THREE.ConeGeometry(.06,.25+Math.random()*.2,4),mat(0x6fce8b),x+(Math.random()-.5)*(w-.4),top+.12,z+(Math.random()-.5)*(d-.4),world);c.castShadow=false}
+  for(const s of[-1,1]){const tx=x+s*(w/2-.7),tz=z-d/2+.8;
+    mesh(new THREE.CylinderGeometry(.12,.2,1.4,7),mat(0x5a3b45),tx,top+.7,tz,world);
+    for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(.9-i*.2,1,8),mat(0x2c6e70,{flatShading:true}),tx,top+1.6+i*.55,tz,world);
+    const lamp=glow(0xffc678,1.3);lamp.position.set(x+s*(w/2-.5),top+.6,z+d/2-.5);world.add(lamp);
+    mesh(new THREE.SphereGeometry(.12),new THREE.MeshBasicMaterial({color:0xffe0a8}),lamp.position.x,lamp.position.y,lamp.position.z,world);
+  }
+}
+function load(n){
+  if(world)scene.remove(world);
+  level=n;L=LEVELS[n];world=new THREE.Group();scene.add(world);
+  solids=L.isl.map(a=>({x:a[0],z:a[1],w:a[2],d:a[3],y:a[4],on:true}));
+  L.isl.forEach(a=>island(...a));
+  bridges=L.bri.map(([x,z,w,d,id])=>{const g=new THREE.Group();world.add(g);
+    const m=mat(0xbba8ff,{emissive:0x6c55d9,transparent:true});
+    for(let i=-d/2+.4;i<d/2;i+=.8)mesh(new THREE.BoxGeometry(w,.18,.7),m,x,-.1,z+i,g);
+    const s={x,z,w,d,y:0,on:false,id,m};solids.push(s);return s});
+  movers=(L.mov||[]).map(([x,z0,z1,y0,y1])=>{const o=mesh(new THREE.CylinderGeometry(2.1,1.2,.6,4),mat(0x8a7bc0,{emissive:0x241a55,flatShading:true}),x,0,z0,world);
+    o.rotation.y=Math.PI/4;const s={x,z:z0,w:3,d:3,y:y0,on:true,z0,z1,y0,y1,o,dz:0,dy:0};solids.push(s);return s});
+  plates=L.pla.map(([x,z,y,id])=>{const o=mesh(new THREE.CylinderGeometry(1,1.15,.16,32),mat(0x8f7ce8,{emissive:0x33258a}),x,y+.08,z,world);
+    const r=mesh(new THREE.TorusGeometry(1.25,.05,8,48),new THREE.MeshBasicMaterial({color:0xc9bcff}),x,y+.1,z,world);r.rotation.x=Math.PI/2;return{x,z,y,id,o}});
+  stars=L.star.map(([x,z,y])=>{const o=mesh(new THREE.OctahedronGeometry(.35),mat(0xfff2a8,{emissive:0xffc233,roughness:.2}),x,y+1,z,world);o.add(glow(0xffd766,2));return{o,got:false}});
+  const [gx,gz,gy]=L.goal;portal=new THREE.Group();portal.position.set(gx,gy+1.7,gz);world.add(portal);
+  mesh(new THREE.TorusGeometry(1.6,.16,12,64),mat(0xffffff,{emissive:0x777799}),0,0,0,portal);
+  portal.halo=glow(0x9d8bff,5);portal.add(portal.halo);
+  $('lvl').textContent=L.name;
+  spawn();
+}
+
+// Spielerfiguren
+function spirit(color){
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  mesh(new THREE.SphereGeometry(.45,32,24),mat(color,{emissive:color,emissiveIntensity:.45,roughness:.3}),0,.55,0,body);
+  for(const s of[-1,1]){mesh(new THREE.SphereGeometry(.08,12,12),mat(0x171033),s*.16,.65,.41,body);
+    mesh(new THREE.ConeGeometry(.12,.35,8),mat(color,{emissive:color,emissiveIntensity:.3}),s*.22,1.02,0,body).rotation.z=-s*.35}
+  const h=glow(color,2.4);h.position.y=.55;body.add(h);
+  const l=new THREE.PointLight(color,.9,8);l.position.y=1.2;g.add(l);
+  g.body=body;g.halo=h;scene.add(g);return g}
+const COL=[0xffb45c,0x5ce8e0];
+let me,other,meIdx=0,conn=null,peer,stream,playing=false,solo=false,clock=0,yaw=0,pitch=.5,grounded=false,vy=0,won=false;
+const target=new V();
+function respawn(m){m.position.set(m.idx?1.5:-1.5,.1,2);m.vy=0;m.ground=false}
+function spawn(){if(!me)return;respawn(me);respawn(other);target.copy(other.position)}
+
+// Ton
+let ac,an,buf;
+function beep(f,len=.25,delay=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.frequency.value=f;o.type='triangle';
+  g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+function hear(s){$('voice').srcObject=s;$('voice').play().catch(()=>{});an=ac.createAnalyser();an.fftSize=256;buf=new Uint8Array(an.fftSize);ac.createMediaStreamSource(s).connect(an)}
+async function mic(){
+  ac=ac||new AudioContext();await ac.resume();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){stream=ac.createMediaStreamDestination().stream;$('mic').textContent='Kein Mikrofon';$('mic').disabled=true;toast('Mikrofon nicht freigegeben. Erlaube es im Browser und lade neu.')}
+}
+function toggleMic(){const t=stream&&stream.getAudioTracks()[0];if(!t||$('mic').disabled)return;t.enabled=!t.enabled;$('mic').textContent=t.enabled?'Mikro an':'Mikro aus'}
+$('mic').onclick=e=>{toggleMic();e.target.blur()};
+
+// Verbindung
+const say=t=>$('status').textContent=t;
+let tt;function toast(t){$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',4500)}
+const busy=b=>$('host').disabled=$('join').disabled=$('solo').disabled=b;
+function fail(e){say(e.type==='peer-unavailable'?'Diesen Raum gibt es nicht. Prüfe den Code.':'Verbindung fehlgeschlagen ('+e.type+'). Lade die Seite neu.');busy(false)}
+function link(c){conn=c;
+  c.on('open',start);
+  c.on('data',m=>{
+    if(m.t==='s'){target.fromArray(m.p);other.body.rotation.y=m.r;
+      if(meIdx&&m.l===level)clock=m.c;
+      if(m.l===level)m.g.forEach(i=>take(i))}
+    if(m.t==='lvl')advance(m.n)});
+  c.on('close',()=>{playing=false;$('menu').style.display='';$('play').style.display='none';say('Dein Mitspieler ist weg. Lade die Seite neu, um neu zu starten.')});
+}
+$('host').onclick=async()=>{busy(true);await mic();
+  const code=Math.random().toString(36).slice(2,7).toUpperCase();
+  peer=new Peer('zweilichter-'+code);
+  peer.on('open',()=>say('Dein Raumcode: '+code+' . Schick ihn deinem Mitspieler und warte hier.'));
+  peer.on('connection',c=>{if(!conn)link(c);else c.close()});
+  peer.on('call',c=>{c.answer(stream);c.on('stream',hear)});
+  peer.on('error',fail)};
+$('join').onclick=async()=>{const code=$('code').value.trim().toUpperCase();if(code.length<5)return say('Gib den Code mit 5 Zeichen ein.');
+  busy(true);say('Verbinde …');await mic();meIdx=1;
+  peer=new Peer();peer.on('error',fail);
+  peer.on('open',()=>{const id='zweilichter-'+code;link(peer.connect(id));peer.call(id,stream).on('stream',hear)})};
+function start(){
+  me=spirit(COL[meIdx]);other=spirit(COL[1-meIdx]);me.idx=meIdx;other.idx=1-meIdx;load(0);
+  $('mic').hidden=solo;$('swap').hidden=!solo;playing=true;
+  $('menu').style.display='none';$('hud').style.display='flex';document.activeElement.blur();
+  toast(solo?'Stell einen Geist auf den lila Schalter und wechsle mit Tab zum anderen.':'Stell dich auf den lila Schalter, damit dein Mitspieler über die Brücke kann.')}
+$('solo').onclick=()=>{solo=true;ac=ac||new AudioContext();ac.resume();start()};
+function swap(){if(!solo||!playing)return;[me,other]=[other,me];beep(600,.15)}
+$('swap').onclick=e=>{swap();e.target.blur()};
+
+// Spielregeln
+function burst(p,color){for(let i=0;i<24;i++){const s=glow(color,.5);s.position.copy(p);s.v=new V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(7);s.life=1;scene.add(s);sparks.push(s)}}
+function take(i){const s=stars[i];if(!s||s.got)return;s.got=true;s.o.visible=false;burst(s.o.position,0xffd766);beep(880);beep(1320,.3,.08)}
+function advance(n){
+  if(n>=LEVELS.length){won=true;playing=false;$('menu').style.display='';$('play').style.display='none';document.querySelector('h1').textContent='Geschafft!';say('Ihr habt alle Inseln gemeinsam durchquert. Für eine neue Runde die Seite neu laden.');$('hud').style.display='none';return}
+  load(n);[523,659,784].forEach((f,i)=>beep(f,.4,i*.12))}
+
+// Steuerung
+const keys={};
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Tab'&&solo&&playing){e.preventDefault();if(!e.repeat)swap();return}if(e.code==='KeyM'&&!e.repeat)toggleMic();if(playing&&/Space|Arrow/.test(e.code))e.preventDefault()};
+onkeyup=e=>keys[e.code]=false;onblur=()=>{for(const k in keys)keys[k]=false};
+R.domElement.onpointerdown=e=>R.domElement.setPointerCapture(e.pointerId);
+R.domElement.onpointermove=e=>{if(e.buttons){yaw-=e.movementX*.005;pitch=Math.max(.15,Math.min(1.2,pitch+e.movementY*.004))}};
+const inside=(s,p,m=.25)=>Math.abs(p.x-s.x)<s.w/2+m&&Math.abs(p.z-s.z)<s.d/2+m;
+const near=(a,x,y,z,r)=>Math.hypot(a.x-x,a.z-z)<r&&Math.abs(a.y-y)<1.2;
+
+function move(m,dt,active){
+  const p=m.position,old=p.clone();
+  const f=active?(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0):0,r=active?(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0):0;
+  if(f||r){const d=new V(r,0,-f).normalize().applyAxisAngle(new V(0,1,0),yaw);p.addScaledVector(d,6*dt);m.body.rotation.y=Math.atan2(d.x,d.z)}
+  if(active&&keys.Space&&m.ground){m.vy=9;m.ground=false;beep(330,.12)}
+  m.vy-=24*dt;p.y+=m.vy*dt;m.ground=false;
+  for(const s of solids){if(!s.on||!inside(s,p))continue;
+    if(m.vy<=0&&old.y>=s.y-.4&&p.y<=s.y){p.y=s.y;m.vy=0;m.ground=s}
+    else if(p.y<s.y-.4&&p.y>s.y-1.2){p.x=old.x;p.z=old.z}}
+  if(p.y<-12){respawn(m);beep(160,.5);toast('Abgestürzt. Zurück zum Start.')}
+}
+function update(dt){
+  clock+=dt;
+  const local=solo?[me,other]:[me];
+  for(const s of movers){const k=(1-Math.cos(clock*.8))/2,z=s.z0+(s.z1-s.z0)*k,y=s.y0+(s.y1-s.y0)*k;s.dz=z-s.z;s.dy=y-s.y;
+    for(const m of local)if(m.ground===s){m.position.z+=s.dz;m.position.y+=s.dy}
+    s.z=z;s.y=y;s.o.position.set(s.x,y-.3,z)}
+  for(const m of local)move(m,dt,m===me);
+  const p=me.position;
+  if(!solo)other.position.lerp(target,1-Math.exp(-15*dt));
+  const who=[p,other.position],down=new Set();
+  for(const q of plates){const a=who.some(w=>near(w,q.x,q.y,q.z,1.2));if(a)down.add(q.id);q.o.position.y=q.y+(a?.02:.08);q.o.material.emissive.setHex(a?0xa48bff:0x33258a)}
+  for(const b of bridges){const on=down.has(b.id);if(on&&!b.on)beep(440,.3);b.on=on;b.m.opacity+=((on?1:.13)-b.m.opacity)*Math.min(1,dt*10)}
+  stars.forEach((s,i)=>{if(!s.got&&who.some(w=>w.distanceTo(new V(s.o.position.x,s.o.position.y-.6,s.o.position.z))<1.1))take(i)});
+  const left=stars.filter(s=>!s.got).length,[gx,gz,gy]=L.goal,there=who.filter(w=>near(w,gx,gy,gz,2)).length;
+  $('info').textContent=left?`Noch ${left} ${left>1?'Sterne':'Stern'}`:`Alle Sterne da. Im Tor: ${there} von 2`;
+  portal.halo.material.opacity=left?.15:.9;
+  if(!meIdx&&!left&&there===2){const n=level+1;if(!solo)conn.send({t:'lvl',n});advance(n)}
+}
+let last=performance.now(),sent=0;
+function frame(now){
+  requestAnimationFrame(frame);const dt=Math.min(.033,(now-last)/1000);last=now;const t=now/1000;
+  if(playing){
+    update(dt);
+    if(playing&&!solo&&conn.open&&now-sent>33){sent=now;conn.send({t:'s',p:me.position.toArray(),r:me.body.rotation.y,c:clock,l:level,g:stars.flatMap((s,i)=>s.got?[i]:[])})}
+    let loud=0;if(an){an.getByteTimeDomainData(buf);for(const v of buf)loud+=Math.abs(v-128);loud/=buf.length}
+    const talk=1+Math.min(loud/25,.6);other.halo.scale.set(2.4*talk*talk,2.4*talk*talk,1);other.body.scale.setScalar(talk>1.08?1+(talk-1)*.4:1);
+    me.body.position.y=Math.sin(t*3)*.06;other.body.position.y=Math.sin(t*3+2)*.06;
+    const c=me.position,want=new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(12).add(c);
+    cam.position.lerp(want,1-Math.exp(-8*dt));cam.lookAt(c.x,c.y+1,c.z);
+    sun.position.set(c.x-10,c.y+20,c.z+8);sun.target.position.copy(c);
+  }else if(!won){cam.position.set(Math.sin(t*.1)*8-6,9,16);cam.lookAt(-5,0,-10)}
+  stars&&stars.forEach((s,i)=>{s.o.rotation.y=t*2+i;s.o.position.y=L.star[i][2]+1+Math.sin(t*2+i)*.15});
+  portal.rotation.y=Math.sin(t)*.3;
+  flies.position.set(Math.sin(t*.2)*2,Math.sin(t*.7)*.5,(me?me.position.z:-10));
+  sky.position.copy(cam.position);
+  for(let i=sparks.length;i--;){const s=sparks[i];s.life-=dt;s.v.y-=9*dt;s.position.addScaledVector(s.v,dt);s.material.opacity=s.life;if(s.life<0){scene.remove(s);sparks.splice(i,1)}}
+  R.render(scene,cam);
+}
+load(0);requestAnimationFrame(frame);
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup,deleteUser,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-const firebaseConfig={
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const auth=getAuth(initializeApp({
  apiKey:"AIzaSyAo_gLT2CaHA6mCLPPFbI9fsIVPz8Ukfyw",
  authDomain:"splittersquad-b108f.firebaseapp.com",
  projectId:"splittersquad-b108f",
  storageBucket:"splittersquad-b108f.firebasestorage.app",
  messagingSenderId:"989010174265",
  appId:"1:989010174265:web:abcb45715370d4c9ff88e8"
-};
-const auth=getAuth(initializeApp(firebaseConfig));
+}));
 auth.languageCode="de";
-
-let profil=null,sicher=false;
-const schluessel=()=>"splittersquad-profil-v2:"+auth.currentUser.uid;
-const gruss=()=>`Hallo, ${profil.anrede==="nick"?profil.nick:profil.anrede+" "+profil.name}!`;
-
-// Menü: beim ersten Mal zum Ausfüllen, später als Einstellungen
-function menue(einstellungen){
- $("profil").reset();
- if(profil){
-  $("name").value=profil.name;$("nick").value=profil.nick;
-  const wahl=document.querySelector(`[name=anrede][value="${profil.anrede}"]`);
-  if(wahl)wahl.checked=true;
- }
- $("titel").textContent=einstellungen?"Einstellungen":"Willkommen bei SplitterSquad!";
- $("speichern").textContent=einstellungen?"Speichern":"Weiter";
- $("zustimmung").hidden=einstellungen;$("ok").required=!einstellungen;
- $("abbrechen").hidden=$("loeschen").hidden=!einstellungen;
- sicher=false;$("loeschen").textContent="Konto löschen";$("meldung").textContent="";
- $("willkommen").hidden=false;
-}
-function lobby(){
- $("willkommen").hidden=true;
- $("hallo").textContent=gruss();
- for(const id of["hallo","start","einstellungen"])$(id).hidden=false;
-}
-onAuthStateChanged(auth,nutzer=>{
- $("anmelden").hidden=!!nutzer;
- for(const id of["hallo","start","einstellungen"])$(id).hidden=true;
- $("willkommen").hidden=true;$("status").textContent="";
- profil=null;
- if(!nutzer)return;
- try{profil=JSON.parse(localStorage.getItem(schluessel()))}catch(e){}
- profil?lobby():menue(false);
+const $=id=>document.getElementById(id);
+const hinweis="Die Google-Anmeldung geht nicht per Doppelklick auf die Datei. Lade sie auf deine Webseite hoch oder öffne sie über localhost.";
+if(location.protocol==="file:")$("status").textContent=hinweis;
+onAuthStateChanged(auth,u=>{
+ $("login").hidden=!!u;$("play").hidden=!u;
+ if(u)$("hello").textContent="Hallo, "+(u.displayName||"Spieler")+"!";
 });
-$("anmelden").onclick=()=>{
- $("status").textContent="";
- signInWithPopup(auth,new GoogleAuthProvider()).catch(f=>{$("status").textContent=`Anmeldung fehlgeschlagen (${f.code})`});
-};
-$("profil").onsubmit=e=>{
- e.preventDefault();
- const name=$("name").value.trim();
- if(!name){$("meldung").textContent="Bitte gib deinen Namen ein.";return}
- profil={name,nick:$("nick").value,anrede:document.querySelector("[name=anrede]:checked").value};
- try{localStorage.setItem(schluessel(),JSON.stringify(profil))}catch(f){}
- lobby();
-};
-$("einstellungen").onclick=()=>menue(true);
-$("abbrechen").onclick=lobby;
-$("abmelden").onclick=()=>signOut(auth).then(()=>location.reload());
-$("loeschen").onclick=async()=>{
- if(!sicher){sicher=true;$("loeschen").textContent="Wirklich löschen? Nochmal klicken";return}
- try{
-  // Google verlangt vor dem Löschen eine frische Anmeldung
-  await reauthenticateWithPopup(auth.currentUser,new GoogleAuthProvider());
-  const k=schluessel();
-  await deleteUser(auth.currentUser);
-  try{localStorage.removeItem(k)}catch(e){}
-  location.reload();
- }catch(f){$("meldung").textContent=`Konto nicht gelöscht (${f.code})`}
-};
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-(()=>{
-if(!window.THREE)return;
-let r;try{r=new THREE.WebGLRenderer({antialias:true})}catch(e){return}
-r.domElement.id="welt";r.setPixelRatio(Math.min(devicePixelRatio,2));
-document.body.prepend(r.domElement);document.getElementById("land").remove();
-const sz=new THREE.Scene();sz.fog=new THREE.Fog(0xd9806a,70,200);
-const cam=new THREE.PerspectiveCamera(60,1,.1,400);
-const licht=new THREE.HemisphereLight(0xffc2a0,0x3a3550,.6);sz.add(licht);
-const sonne=new THREE.DirectionalLight(0xff9a4a,1.05);sonne.position.set(65,42,-45);sz.add(sonne);
-const mat=c=>new THREE.MeshLambertMaterial({color:c});
-function neu(geo,c,x,y,z,eltern=sz){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);eltern.add(m);return m}
-// Hügelboden mit Mulde für den See
-const hoehe=(x,z)=>{const d=Math.hypot(x,z);return d<22?-2:Math.min((d-22)*.3,4)+Math.sin(x*.13)*Math.cos(z*.11)*2.5};
-const g=new THREE.PlaneGeometry(320,320,90,90);g.rotateX(-Math.PI/2);
-const v=g.attributes.position;
-for(let i=0;i<v.count;i++)v.setY(i,hoehe(v.getX(i),v.getZ(i)));
-g.computeVertexNormals();const boden=neu(g,0x66772f,0,0,0);
-const see=neu(new THREE.CircleGeometry(30,64),0x5a3f5e,0,-.6,0);see.rotation.x=-Math.PI/2;
-// Bäume und Gras
-const zz=(a,b)=>a+Math.random()*(b-a);
-const o=new THREE.Object3D(),farbe=new THREE.Color();
-function menge(geo,m,n){const im=new THREE.InstancedMesh(geo,m,n);im.count=0;im.frustumCulled=false;sz.add(im);return im}
-function setz(im,h,sat,l){o.updateMatrix();im.setMatrixAt(im.count,o.matrix);if(h!==undefined){if(!im.instanceColor)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count*3),3);im.setColorAt(im.count,farbe.setHSL(h,sat,l))}im.count++}
-// Blätterbüschel als gemalte Textur
-const c=document.createElement("canvas");c.width=c.height=256;const k=c.getContext("2d");
-function einBlatt(x,y,w,l){
- k.save();k.translate(x,y);k.rotate(w);
- const v=k.createLinearGradient(0,-l*.3,0,l*.3),h=zz(68,100);
- v.addColorStop(0,`hsl(70,15%,${h}%)`);v.addColorStop(1,`hsl(100,12%,${h*.72}%)`);
- k.fillStyle=v;k.beginPath();k.moveTo(0,0);k.bezierCurveTo(l*.25,-l*.42,l*.7,-l*.25,l,0);k.bezierCurveTo(l*.7,l*.25,l*.25,l*.42,0,0);k.fill();
- k.strokeStyle="rgba(60,60,20,.35)";k.beginPath();k.moveTo(0,0);k.lineTo(l*.85,0);k.stroke();k.restore();
-}
-for(let z=0;z<9;z++){
- const w=z/9*6.28+zz(-.3,.3),len=zz(65,95),ex=128+Math.cos(w)*len,ey=128+Math.sin(w)*len;
- k.strokeStyle="#776655";k.lineWidth=2;k.beginPath();k.moveTo(128,128);k.lineTo(ex,ey);k.stroke();
- for(let j=1;j<=7;j++){const t=j/7,x=128+(ex-128)*t,y=128+(ey-128)*t;
-  einBlatt(x,y,w+zz(.5,1.1),zz(22,32));einBlatt(x,y,w-zz(.5,1.1),zz(22,32));}
- einBlatt(ex,ey,w,28);
-}
-const laub=menge(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),alphaTest:.45,side:THREE.DoubleSide,emissive:0x142408}),70000);
-const holz=menge(new THREE.CylinderGeometry(.7,1,1.06,8),mat(0x6b4a32),24000);
-const hoch=new THREE.Vector3(0,1,0);
-function ast(a,b,dicke){
- const d=b.clone().sub(a);
- o.position.copy(a).addScaledVector(d,.5);o.scale.set(dicke,d.length(),dicke);
- o.quaternion.setFromUnitVectors(hoch,d.normalize());setz(holz);
-}
-function blatt(x,y,z,gr,h,l){for(let q=0;q<2;q++){
- o.position.set(x+zz(-.35,.35)*gr,y+zz(-.3,.3)*gr,z+zz(-.35,.35)*gr);o.rotation.set(zz(-1.3,1.3),zz(0,6.28),zz(-1,1));
- o.scale.setScalar(gr*zz(.85,1.15));setz(laub,h+zz(-.02,.02),zz(.38,.55),l+zz(-.02,.1))}}
-for(let i=0;i<120;i++){
- const a=zz(0,6.28),d=i%3?zz(62,92):zz(32,42),x=Math.cos(a)*d,z=Math.sin(a)*d,y=hoehe(x,z)-.3;
- const fuss=new THREE.Vector3(x,y,z),g2=zz(.8,1.3);
- if(i%3===1){ // Tanne
-  ast(fuss,new THREE.Vector3(x,y+9*g2,z),.35*g2);
-  for(let n=0;n<60;n++){const t=n/60,w=n*2.4,rad=(1-t)*2.6*g2;
-   if(n%2===0)ast(new THREE.Vector3(x,y+(2.4+t*7.5)*g2,z),new THREE.Vector3(x+Math.cos(w)*rad,y+(1.9+t*7.5)*g2,z+Math.sin(w)*rad),.09*g2);
-   blatt(x+Math.cos(w)*rad*.7,y+(2+t*7.5)*g2,z+Math.sin(w)*rad*.7,(1.2+(1-t)*1.6)*g2,.36,zz(.18,.26));}
- }else{ // Laubbaum
-  const nah=d<50,ton=zz(.22,.3);
-  let von=fuss;
-  for(let q=1;q<=3;q++){const zu=new THREE.Vector3(x+zz(-.25,.25),y+q*1.25*g2,z+zz(-.25,.25));ast(von,zu,(.62-q*.07)*g2);von=zu}
-  for(let q=0;q<6;q++){const w=q+zz(-.3,.3);
-   ast(new THREE.Vector3(x,y+1*g2,z),new THREE.Vector3(x+Math.cos(w)*1.5*g2,y+.1,z+Math.sin(w)*1.5*g2),.22*g2)}
-  for(let q=0;q<4;q++){const w=q*1.57+zz(-.5,.5);
-   zweig(von,new THREE.Vector3(Math.cos(w)*.75,zz(.5,1.1),Math.sin(w)*.75).normalize(),2.8*g2,.27*g2,nah?3:2,ton,g2)}
-  zweig(von,hoch.clone(),3*g2,.28*g2,nah?3:2,ton,g2);
- }
-}
-function zweig(start,richtung,len,dick,tiefe,ton,g2){
- const mitte=start.clone().addScaledVector(richtung,len*.55);
- mitte.x+=zz(-.3,.3)*len*.4;mitte.y+=zz(-.2,.3)*len*.3;mitte.z+=zz(-.3,.3)*len*.4;
- const ende=mitte.clone().addScaledVector(richtung,len*.5);
- ast(start,mitte,dick);ast(mitte,ende,dick*.75);
- if(tiefe===0){for(let m=0;m<(g2>0?3:0);m++)blatt(ende.x+zz(-.7,.7),ende.y+zz(-.4,.7),ende.z+zz(-.7,.7),zz(.9,1.4)*g2,ton,zz(.27,.42));return}
- for(let q=0;q<(tiefe===3?3:2);q++){
-  const neuR=richtung.clone().add(new THREE.Vector3(zz(-.9,.9),zz(-.25,.7),zz(-.9,.9))).normalize();
-  zweig(q?mitte:ende,neuR,len*.72,dick*.55,tiefe-1,ton,g2);
- }
- if(tiefe===1)blatt(ende.x,ende.y,ende.z,1.2*g2,ton,zz(.27,.4));
-}
-// Gras im Wind
-const halm=new THREE.PlaneGeometry(.13,1,1,5);halm.translate(0,.5,0);
-const hp=halm.attributes.position;
-for(let i=0;i<hp.count;i++){const y=hp.getY(i);hp.setX(i,hp.getX(i)*(1-Math.pow(y,2.5)*.95));hp.setZ(i,y*y*.55);hp.setY(i,y-y*y*y*.22)}
-const no=halm.attributes.normal;for(let i=0;i<no.count;i++)no.setXYZ(i,0,1,0);
-const hf=[];for(let i=0;i<hp.count;i++){const y=hp.getY(i),h=.45+y*.75;hf.push(h*(1+y*.2),h,h*.7)}
-halm.setAttribute("color",new THREE.Float32BufferAttribute(hf,3));
-const wind={value:0};
-const gm=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true,emissive:0x0b1204});
-gm.onBeforeCompile=sh=>{sh.uniforms.wind=wind;sh.fragmentShader=sh.fragmentShader.replace(/gl_FrontFacing/g,"true");sh.vertexShader="uniform float wind;\n"+sh.vertexShader.replace("#include <begin_vertex>",
- "#include <begin_vertex>\ntransformed.x+=sin(wind+instanceMatrix[3].x*.3+instanceMatrix[3].z*.2)*.25*position.y*position.y;")};
-const n=innerWidth<700?80000:240000,gras=menge(halm,gm,n);
-let bx=0,bz=0,bh=1,bt=.26;
-for(let i=0;i<n;i++){
- if(i%12===0){const a=zz(0,6.28),d=Math.sqrt(zz(30*30,70*70));bx=Math.cos(a)*d;bz=Math.sin(a)*d;const f=Math.sin(bx*.17)*Math.cos(bz*.13)+Math.sin((bx+bz)*.07);bh=1+f*.25+zz(-.25,.35);bt=.235+f*.025}
- const x=bx+zz(-.35,.35),z=bz+zz(-.35,.35);
- o.position.set(x,hoehe(x,z)-.1,z);o.rotation.set(zz(-.25,.25),zz(0,6.28),zz(-.25,.25));o.scale.set(zz(.7,1.2),bh*zz(.6,1.35),bh);
- setz(gras,bt+zz(-.015,.015),zz(.32,.5),i%23===0?zz(.5,.6):zz(.3,.42));
-}
-const blumen=menge(new THREE.IcosahedronGeometry(.13,0),new THREE.MeshLambertMaterial({emissive:0x333322}),1800);
-for(let i=0;i<1800;i++){
- const a=zz(0,6.28),d=Math.sqrt(zz(31*31,68*68)),x=Math.cos(a)*d,z=Math.sin(a)*d;
- o.position.set(x,hoehe(x,z)+zz(.5,.9),z);o.scale.setScalar(zz(.7,1.2));
- setz(blumen,[.14,0,.78][i%3],.9,i%3?.85:.6);
-}
-// Berge
-const fels=new THREE.MeshLambertMaterial({vertexColors:true});
-for(let i=0;i<22;i++){
- const a=i/22*Math.PI*2+Math.random()*.2,h=26+Math.random()*30,rad=h*zz(.9,1.4);
- const bg=new THREE.ConeGeometry(rad,h,48,24,true),q=bg.attributes.position,f=[];
- for(let j=0;j<q.count;j++){
-  const x=q.getX(j),y=q.getY(j),z=q.getZ(j),t=y/h+.5,w=Math.atan2(z,x);
-  const rauh=Math.sin(w*5+i)*.14+Math.sin(w*11+t*9)*.08+Math.sin(w*23-t*21)*.04;
-  const m=1+rauh*(1-t*.6);
-  q.setXYZ(j,x*m,y+Math.sin(w*7+t*13+i)*h*.035*(t<.98),z*m);
-  const c=new THREE.Color(t+rauh*.6>.68?0xeef2f7:t<.3?0x4d6b48:0x6e7079);
-  c.multiplyScalar(.88+Math.random()*.2);f.push(c.r,c.g,c.b);
- }
- bg.setAttribute("color",new THREE.Float32BufferAttribute(f,3));bg.computeVertexNormals();
- const berg=new THREE.Mesh(bg,fels);berg.position.set(Math.cos(a)*125,h/2-2,Math.sin(a)*125);sz.add(berg);
-}
-// Leben
-const tiere=[];
-const ball=new THREE.IcosahedronGeometry(1,1);
-function teil(g,c,x,y,z,sx,sy,sz_){const m=neu(ball,c,x,y,z,g);m.scale.set(sx,sy,sz_);return m}
-function fluegel(g,c,br,t){return[-1,1].map(seite=>{
- const gelenk=new THREE.Group();g.add(gelenk);
- const f=neu(new THREE.CircleGeometry(.5,8),c,seite*br/2,0,0,gelenk);
- f.rotation.x=-Math.PI/2;f.scale.set(br,t,1);f.material.side=THREE.DoubleSide;return gelenk})}
-function flatter(f,w){f[0].rotation.z=-w;f[1].rotation.z=w}
-function tier(f){const g=new THREE.Group();sz.add(g);tiere.push(t=>f(g,t));return g}
-for(let i=0;i<14;i++){ // Vögel
- let f;const g=tier((g,t)=>{const a=t*.25+i*.12+(i>6?3:0),r=38+i%4*3;
-  g.position.set(Math.cos(a)*r,17+i%5+Math.sin(t+i),Math.sin(a)*r);g.rotation.y=-a;flatter(f,Math.sin(t*8+i)*.6)});
- teil(g,0x2b3448,0,0,0,.25,.22,.8);f=fluegel(g,0x2b3448,1.6,.6);
-}
-for(let i=0;i<40;i++){ // Schmetterlinge
- let f;const c=[0xff8a2a,0xffe14d,0xffffff,0x6fa8ff][i%4],a=zz(0,6.28),r=zz(35,50),p=zz(0,9);
- const g=tier((g,t)=>{const x=Math.cos(a)*r+Math.sin(t*.7+p)*3,z=Math.sin(a)*r+Math.cos(t*.9+p)*3;
-  g.position.set(x,hoehe(x,z)+2.5+Math.sin(t*2+p),z);g.rotation.y=t*.5+p;flatter(f,Math.sin(t*16+p))});
- f=fluegel(g,c,.55,.5);
-}
-for(let i=0;i<7;i++){ // Entenfamilie
- const gr=i<2?1.3:.7;
- const g=tier((g,t)=>{const a=t*.09-i*.11;g.position.set(Math.cos(a)*11,-.3+Math.sin(t*3+i)*.08,Math.sin(a)*11);g.rotation.y=-a});
- const c=i<2?0xffffff:0xffe35a;
- teil(g,c,0,.3,0,.6,.5,.9);teil(g,c,0,.95,.6,.38,.38,.38);teil(g,0xff9a1f,0,.9,1,.18,.1,.25);g.scale.setScalar(gr*1.4);
-}
-for(let i=0;i<4;i++){ // springende Fische
- const g=tier((g,t)=>{const u=(t*.35+i*.27)%1,w=i*1.7,d=8+u*4;g.visible=u<.35;
-  g.position.set(Math.cos(w)*d,-1+Math.sin(u/.35*Math.PI)*4,Math.sin(w)*d);g.rotation.set(0,Math.PI/2-w,0);g.rotateX(u*7-1.2)});
- teil(g,0xff7a3d,0,0,0,.3,.5,1.1);teil(g,0xff7a3d,0,0,-1.2,.1,.55,.35);
-}
-for(let i=0;i<120;i++){ // fallende Blätter
- const a=zz(0,6.28),r=zz(30,52),p=zz(0,12);
- const g=tier((g,t)=>{const y=12-(t*1.2+p)%12;g.position.set(Math.cos(a)*r+Math.sin(t+p)*2,y,Math.sin(a)*r);g.rotation.set(t*2+p,p,t+p)});
- const m=neu(new THREE.CircleGeometry(.22,5),i%2?0xd9a521:0x7fbf3a,0,0,0,g);m.material.side=THREE.DoubleSide;
-}
-const vorDeko=sz.children.length;
-// Zwei Träger laufen mit einer Glasplatte im Oval über das Holzdeck
-const box=(b,h,t,c,x,y,z,p)=>neu(new THREE.BoxGeometry(b,h,t),c,x,y,z,p);
-for(let i=0;i<20;i++)box(.85,.3,9,i%2?0x8a5a35:0x9c6a40,-8.55+i*.9,-.35,22);
-const trupp=new THREE.Group();trupp.scale.setScalar(1.15);sz.add(trupp);
-const rund=(r,c,x,y,z,p,sx=1,sy=1,s_z=1)=>{const m=neu(new THREE.SphereGeometry(r,20,14),c,x,y,z,p);m.scale.set(sx,sy,s_z);return m};
-// Glied zwischen zwei Punkten
-const glied=(r1,r2,c,p)=>neu(new THREE.CylinderGeometry(r2,r1,1,12),c,0,0,0,p);
-function spann(m,a,b){const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);m.scale.y=d.length();m.quaternion.setFromUnitVectors(hoch,d.normalize())}
-const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-function traeger(seite,hemd,hose,haut,haar){
- const t=new THREE.Group();t.position.x=seite*2.15;t.rotation.y=seite>0?Math.PI:0;trupp.add(t);
- const koerper=new THREE.Group();t.add(koerper);
- neu(new THREE.CylinderGeometry(.42,.3,1.05,16),hemd,0,1.95,0,koerper).scale.z=1.25;
- rund(.42,hemd,0,2.46,0,koerper,.95,.45,1.25);
- rund(.32,hose,0,1.4,0,koerper,.95,.75,1.3);
- neu(new THREE.CylinderGeometry(.13,.14,.25,12),haut,0,2.68,0,koerper);
- rund(.31,haut,.02,3,0,koerper,.95,1.15,.95);
- rund(.33,haar,-.04,3.1,0,koerper,1,.95,1);
- rund(.07,haut,.31,2.97,0,koerper,1,1.2,.8);
- for(const z of[-1,1]){rund(.04,0x222222,.28,3.06,z*.11,koerper);rund(.08,haut,0,3,z*.3,koerper,.7,1.2,.5)}
- box(.03,.025,.16,0x8a4a40,.28,2.84,0,koerper);
- const beine=[-.22,.22].map(z=>{
-  const h=new THREE.Group();h.position.set(0,1.4,z);t.add(h);
-  spann(glied(.19,.14,hose,h),V(0,0,0),V(0,-.66,0));
-  const k=new THREE.Group();k.position.y=-.66;h.add(k);
-  rund(.14,hose,0,0,0,k);spann(glied(.14,.1,hose,k),V(0,0,0),V(0,-.62,0));
-  rund(.17,0x2a1f1a,.1,-.66,0,k,1.6,.7,.95);
-  return{h,k}});
- const arme=[-1,1].map(z=>({z,o:glied(.14,.11,hemd,trupp),u:glied(.1,.07,haut,trupp),e:rund(.11,haut,0,0,0,trupp),s:rund(.16,hemd,0,0,0,trupp),hand:rund(.11,haut,0,0,0,trupp,1,1.15,.9)}));
- return{seite,t,koerper,beine,arme};
-}
-const typen=[traeger(-1,0xb83a32,0x2b3a55,0xe8b48c,0x3a2418),traeger(1,0x2f5f9e,0x3b3b40,0xc68a62,0x141010)];
-const glas=new THREE.Group();trupp.add(glas);
-const scheibe=box(3.2,2.2,.08,0xcdf4ff,0,0,0,glas);
-scheibe.material=new THREE.MeshPhongMaterial({color:0xbfefff,transparent:true,opacity:.3,shininess:150,specular:0xffffff,emissive:0x1c3a48,depthWrite:false});
-for(const[b,h,x,y]of[[3.22,.05,0,1.1],[3.22,.05,0,-1.1],[.05,2.22,-1.6,0],[.05,2.22,1.6,0]])box(b,h,.1,0xd8fbff,x,y,0,glas);
-for(const[x,y,l]of[[-.6,.3,1.3],[-.2,.1,.8]])box(.05,l,.09,0xffffff,x,y,0,glas).rotation.z=-.7;
-tiere.push(t=>{
- const a=t*.33;
- trupp.position.set(Math.cos(a)*6,-.2,22+Math.sin(a)*2.6);
- trupp.rotation.y=Math.atan2(-Math.cos(a)*2.6,-Math.sin(a)*6);
- // die Platte wird abwechselnd stehend und liegend getragen
- const liegt=Math.max(0,Math.min(1,.5+Math.sin(t*.45)*1.6)),w=liegt*Math.PI/2,schritt=t*5;
- glas.position.y=1.8+Math.sin(schritt*2)*.02;glas.rotation.x=w;
- typen.forEach((p,i)=>{
-  const s=schritt+i*1.4,wipp=Math.abs(Math.cos(s))*.06;
-  p.t.position.y=wipp;p.koerper.rotation.z=-.06;p.koerper.position.x=-.08;
-  p.beine.forEach((b,j)=>{const q=s+j*Math.PI;b.h.rotation.z=Math.sin(q)*.4;b.k.rotation.z=-Math.max(0,Math.cos(q))*.75});
-  for(const arm of p.arme){
-   const z=arm.z*-p.seite; // Seite des Arms in Trupp-Koordinaten
-   const schulter=V(p.seite*2.08,2.38+wipp,z*.52);
-   const hand=V(p.seite*1.62,glas.position.y+z*.65*Math.cos(w),z*.65*Math.sin(w));
-   const ell=schulter.clone().lerp(hand,.5);ell.y-=.22;ell.x+=p.seite*.1;ell.z+=z*.1;
-   spann(arm.o,schulter,ell);spann(arm.u,ell,hand);arm.e.position.copy(ell);arm.s.position.copy(schulter);arm.hand.position.copy(hand);
-  }
- });
+$("login").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(f=>{
+ $("status").textContent=location.protocol==="file:"?hinweis:
+  f.code==="auth/unauthorized-domain"?"Diese Domain fehlt in Firebase unter Authentication, Einstellungen, Autorisierte Domains.":
+  "Anmeldung fehlgeschlagen ("+f.code+")";
 });
-const deko=sz.children.slice(vorDeko);window.welt={sz,cam,deko,hoehe};
-// Himmel mit Sonne und weichen Wolken
-const zeit={value:0};
-const himmel=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({
- side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{zeit,sonneDir:{value:new THREE.Vector3(.22,.27,-1).normalize()}},
- vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform float zeit;uniform vec3 sonneDir;varying vec3 d;
- float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
- float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
- void main(){vec3 v=normalize(d);float y=max(v.y,0.);
-  vec3 c=mix(vec3(1.,.55,.25),vec3(.86,.33,.42),smoothstep(0.,.22,y));c=mix(c,vec3(.17,.16,.40),smoothstep(.18,.65,y));
-  float s=max(dot(v,sonneDir),0.);c+=vec3(1.,.55,.2)*(pow(s,6.)*.35+pow(s,60.)*.4)+vec3(1.,.85,.55)*smoothstep(.9986,.9992,s)*1.5;
-  vec2 p=v.xz/(y+.18)*1.6+vec2(zeit*.008,0.);
-  float w=smoothstep(.48,.78,fbm(p));float schatten=fbm(p+sonneDir.xz*.12);
-  c=mix(c,mix(vec3(1.,.62,.45),vec3(.40,.22,.40),smoothstep(.45,.75,schatten)),w*smoothstep(.02,.2,y));
-  gl_FragColor=vec4(c,1.);}`}));
-sz.add(himmel);
-// Sonnenschatten
-r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
-sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);sonne.shadow.bias=-.001;
-Object.assign(sonne.shadow.camera,{left:-90,right:90,top:90,bottom:-90,far:300});sonne.shadow.camera.updateProjectionMatrix();
-laub.castShadow=holz.castShadow=true;boden.receiveShadow=gras.receiveShadow=holz.receiveShadow=true;
-// Rinde und Erdboden als Texturen
-function textur(w,maler){const c=document.createElement("canvas");c.width=c.height=w;maler(c.getContext("2d"));
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-holz.material.map=textur(128,k=>{k.fillStyle="#ccc";k.fillRect(0,0,128,128);
- for(let i=0;i<500;i++){k.fillStyle=`hsl(25,10%,${zz(25,100)}%)`;k.fillRect(zz(0,128),zz(-20,128),zz(1,4),zz(8,35))}});
-boden.material.map=textur(256,k=>{k.fillStyle="#bbb";k.fillRect(0,0,256,256);
- for(let i=0;i<6000;i++){k.fillStyle=`hsl(${zz(30,90)},25%,${zz(35,100)}%)`;k.fillRect(zz(0,256),zz(0,256),zz(1,4),zz(1,4))}});
-boden.material.map.repeat.set(40,40);
-// Wind in den Baumkronen
-laub.material.onBeforeCompile=sh=>{sh.uniforms.wind=wind;sh.fragmentShader=sh.fragmentShader.replace(/gl_FrontFacing/g,"true");
- sh.vertexShader="uniform float wind;\n"+sh.vertexShader.replace("#include <beginnormal_vertex>","vec3 objectNormal=normalize(transpose(mat3(instanceMatrix))*vec3(.2,1.,.3));").replace("#include <begin_vertex>",
- "#include <begin_vertex>\ntransformed.x+=sin(wind*.8+instanceMatrix[3].x+instanceMatrix[3].y)*.08;")};
-// Ferngras
-const n2=innerWidth<700?50000:130000,fern=menge(halm,gm,n2);
-for(let i=0;i<n2;i++){
- const a=zz(0,6.28),d=Math.sqrt(zz(30*30,108*108)),x=Math.cos(a)*d,z=Math.sin(a)*d;
- const br=Math.min(5,1.5+Math.abs(d-54)*.09);
- o.position.set(x,hoehe(x,z)-.15,z);o.rotation.set(zz(-.3,.3),zz(0,6.28),zz(-.3,.3));o.scale.set(br,zz(.9,1.9),1.2);
- setz(fern,zz(.2,.27),zz(.4,.55),zz(.3,.46));
-}
-fern.receiveShadow=true;
-r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
-// Wasser mit Spiegelung und Wellen
-see.material=new THREE.ShaderMaterial({uniforms:{zeit},
- vertexShader:`varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
- fragmentShader:`uniform float zeit;varying vec3 w;void main(){
-  vec3 v=normalize(w-cameraPosition);vec2 p=w.xz;
-  vec2 k=vec2(sin(p.x*.9+zeit*1.3)+sin(p.y*1.7-zeit+p.x*.4),sin(p.y*1.1+zeit)+sin(p.x*2.1+zeit*1.7))*.025;
-  vec3 g=normalize(vec3(k.x,1.,k.y)),s=reflect(v,g);float y=max(s.y,0.);
-  vec3 c=mix(vec3(1.,.6,.32),vec3(.75,.34,.5),smoothstep(0.,.25,y));c=mix(c,vec3(.2,.2,.45),smoothstep(.2,.7,y));
-  c=mix(vec3(.07,.13,.2),c,.45+.5*pow(1.-max(-v.y,0.),3.));
-  c+=vec3(1.,.75,.4)*pow(max(dot(s,normalize(vec3(.22,.27,-1.))),0.),90.);
-  gl_FragColor=vec4(c,1.);}`});
-function groesse(){r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener("resize",groesse);groesse();
-const ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function bild(t){
- const a=ruhig?0:Math.sin(t*.00008)*.5;
- if(!window.spielSchritt){cam.position.set(Math.sin(a)*54,11,Math.cos(a)*54);cam.lookAt(0,4,0)}
- wind.value=ruhig?0:t*.002;
- for(const f of tiere)f(t*.001);
- if(window.spielSchritt)window.spielSchritt(t);
- zeit.value=ruhig?0:t*.001;
- r.render(window.spielSzene||sz,cam);requestAnimationFrame(bild);
-}
-requestAnimationFrame(bild);
-})();
-</script>
-<script>
-// SplitterSquad: 1000 m offene Strecke, zu zweit mit Glas
-function starteObby(){
- const zurueck=()=>{document.getElementById("start").disabled=false};
- if(!window.welt){document.getElementById("status").textContent="Die 3D-Landschaft konnte nicht geladen werden.";zurueck();return}
- const{cam}=window.welt,T=THREE,L=2.6,spiel=new T.Scene(),himmel=new T.Color();
- spiel.background=himmel;spiel.fog=new T.Fog(0x9fc8e8,30,110);
- spiel.add(new T.HemisphereLight(0xffffff,0x4a5a3a,.8));const sonne=new T.DirectionalLight(0xffe2b0,.7);sonne.position.set(20,30,10);spiel.add(sonne);
- window.spielSzene=spiel;document.body.classList.add("spielt");
- const farbe=c=>new T.MeshLambertMaterial({color:c});
- const netz=(geo,mat,x,y,z,el)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);el.add(m);return m};
- let saat=7;const zufall=(a,b)=>a+(saat=saat*16807%2147483647)/2147483647*(b-a);
- // d = gelaufene Meter = -z
- const hoehe=(x,z)=>{const d=-z;return d>420&&d<580?Math.pow(Math.sin((d-420)/160*Math.PI),2)*22:0};
- const weg=d=>Math.sin(d/35)*9;
- const fluss=d=>(d>320&&d<338)||(d>365&&d<383);
- const bruecke=d=>d<350?-6:8;
- const boden=new T.PlaneGeometry(90,1120,45,560);boden.rotateX(-Math.PI/2);boden.translate(0,0,-500);
- const v=boden.attributes.position,f=[];
- for(let i=0;i<v.count;i++){const x=v.getX(i),z=v.getZ(i),d=-z;v.setY(i,hoehe(x,z));
-  const c=new T.Color(fluss(d)?0x2a6f97:Math.abs(x-weg(d))<2.5?0x8a6a44:d>420&&d<580?0x77736d:0x4f7a3a).multiplyScalar(zufall(.85,1.1));f.push(c.r,c.g,c.b)}
- boden.setAttribute("color",new T.Float32BufferAttribute(f,3));boden.computeVertexNormals();
- netz(boden,new T.MeshLambertMaterial({vertexColors:true}),0,0,0,spiel);
- for(const d of[329,374])netz(new T.BoxGeometry(3.6,.3,19),farbe(0x8a5a35),bruecke(d),.05,-d,spiel);
- // Bäume, Felsen, Tore: alles mit festem Hindernis-Kreis
- const fest=[],o=new T.Object3D();
- const viele=(geo,c,n)=>{const m=new T.InstancedMesh(geo,farbe(c),n);m.count=0;m.frustumCulled=false;spiel.add(m);return m};
- const setz=(m,x,y,z,g)=>{o.position.set(x,y,z);o.scale.setScalar(g);o.updateMatrix();m.setMatrixAt(m.count++,o.matrix)};
- const stamm=viele(new T.CylinderGeometry(.35,.5,4,8),0x5d3c22,1500),krone=viele(new T.ConeGeometry(2,5,9),0x2f6b3a,1500),spitze=viele(new T.ConeGeometry(1.4,3.5,9),0x3d8448,1500),fels=viele(new T.DodecahedronGeometry(1),0x6f6b66,300);
- for(let i=0;i<1500;i++){const d=zufall(8,1020),x=zufall(-32,32),g=zufall(.7,1.3),y=hoehe(x,-d);
-  if(Math.abs(x-weg(d))<3.6||fluss(d)||(d>420&&d<580&&i%3))continue;
-  setz(stamm,x,y+2*g,-d,g);setz(krone,x,y+5*g,-d,g);setz(spitze,x,y+7*g,-d,g);fest.push({x,z:-d,r:.5*g})}
- for(let i=0;i<120;i++){const d=i<60?zufall(425,575):zufall(40,860),x=weg(d)+(i%2?1:-1)*zufall(2.8,7),g=zufall(.6,1.4);
-  if(fluss(d))continue;setz(fels,x,hoehe(x,-d)+g*.4,-d,g);fest.push({x,z:-d,r:g*.85})}
- const mauer=farbe(0x9a8f80);
- for(let d=895;d<985;d+=15){const luecke=weg(d)+zufall(-4,4);
-  for(let x=-31;x<=31;x+=1.6)if(Math.abs(x-luecke)>2.4){netz(new T.BoxGeometry(1.6,2.4,1),mauer,x,1.2,-d,spiel);fest.push({x,z:-d,r:.8})}}
- for(const x of[-4,4])netz(new T.CylinderGeometry(.3,.3,8,10),farbe(0xffc400),weg(1000)+x,4,-1000,spiel);
- // Wildschweine und rollende Felsen
- const lauf=[];
- for(let i=0;i<12;i++){const stein=i>5,d=stein?775+(i-6)*19:165+i*24,g=new T.Group();spiel.add(g);
-  if(stein)netz(new T.DodecahedronGeometry(1.3),farbe(0x5c554d),0,0,0,g);
-  else{const k=(r,x,y,sx)=>netz(new T.SphereGeometry(r,14,10),farbe(0x4a3426),x,y,0,g).scale.x=sx;k(.65,0,.8,1.4);k(.4,1,.95,1.1);k(.18,1.45,.85,1);
-   for(const x of[-.45,.45])for(const z of[-.3,.3])netz(new T.CylinderGeometry(.1,.08,.6,8),farbe(0x1e1510),x,.3,z,g)}
-  lauf.push({g,stein,z:-d,x:0,p:i*1.7,tempo:stein?.8:.6,r:stein?1.3:1})}
- function mensch(c0){
- const farbe=c=>new T.MeshLambertMaterial({color:c});
- const haut=farbe(0xd9a07a),hemd=farbe(c0),hose=farbe(0x33384a),haar=farbe(0x2c1b10),schuh=farbe(0x1e1a18),dunkel=farbe(0x151515);
- const kugel=(r,m,x,y,z,el,sx=1,sy=1,s_z=1)=>{const k=netz(new T.SphereGeometry(r,20,14),m,x,y,z,el);k.scale.set(sx,sy,s_z);return k};
- const rohr=(o,u,l,m,y,el)=>netz(new T.CylinderGeometry(o,u,l,12),m,0,y,0,el);
- const figur=new T.Group();spiel.add(figur);
- rohr(.3,.21,.7,hemd,1.25,figur).scale.z=.65;kugel(.3,hemd,0,1.58,0,figur,1,.4,.65);kugel(.22,hose,0,.9,0,figur,1,.7,.7);
- rohr(.08,.09,.18,haut,1.72,figur);kugel(.21,haut,0,1.95,0,figur,.92,1.12,.95);kugel(.225,haar,0,2.03,-.03,figur,1,.9,1);
- kugel(.045,haut,0,1.93,.21,figur,.8,1.2,1);for(const s of[-1,1]){kugel(.026,dunkel,s*.075,1.98,.187,figur);kugel(.05,haut,s*.2,1.95,0,figur,.6,1.2,.8)}
- const glied=(x,y,r,l1,l2,m1,m2,ende)=>{const a=new T.Group();a.position.set(x,y,0);figur.add(a);kugel(r,m1,0,0,0,a);rohr(r,r*.8,l1,m1,-l1/2,a);
-  const b=new T.Group();b.position.y=-l1;a.add(b);kugel(r*.8,m1,0,0,0,b);rohr(r*.8,r*.6,l2,m2,-l2/2,b);ende(b,l2);return{a,b}};
- const beine=[-.13,.13].map(x=>glied(x,.9,.12,.42,.42,hose,hose,(b,l)=>kugel(.11,schuh,0,-l,.07,b,1,.7,1.7)));
- const arme=[-.37,.37].map(x=>glied(x,1.52,.09,.32,.3,hemd,haut,(b,l)=>kugel(.07,haut,0,-l-.04,0,b,.9,1.2,.7)));
- return{figur,beine,arme}}
- const ich=mensch(0x2f5f9e),bot=mensch(0xb83a32);
- const glasMat=new T.MeshPhongMaterial({color:0xbfefff,transparent:true,opacity:.4,shininess:150,specular:0xffffff,emissive:0x224455});
- const glas=netz(new T.BoxGeometry(.08,1.3,L-.5),glasMat,0,0,0,spiel);
- const rahmen=new T.LineBasicMaterial({color:0xffffff});glas.add(new T.LineSegments(new T.EdgesGeometry(glas.geometry),rahmen));
- // Gewitter
- const tropfen=new Float32Array(2400*3);for(let i=0;i<tropfen.length;i+=3){tropfen[i]=zufall(-20,20);tropfen[i+1]=zufall(0,18);tropfen[i+2]=zufall(-20,20)}
- const rg=new T.BufferGeometry();rg.setAttribute("position",new T.BufferAttribute(tropfen,3));
- const regen=new T.Points(rg,new T.PointsMaterial({color:0xcfe4ff,size:.12}));regen.frustumCulled=false;spiel.add(regen);
- const ring=netz(new T.RingGeometry(2,2.5,32),new T.MeshBasicMaterial({color:0xffee33,side:T.DoubleSide}),0,0,0,spiel);ring.rotation.x=-Math.PI/2;
- const blitz=netz(new T.CylinderGeometry(.15,.4,40,6),new T.MeshBasicMaterial({color:0xffffff,fog:false}),0,0,0,spiel);
-
- const box=document.createElement("div");box.id="spielui";box.style.cssText="pointer-events:auto;touch-action:none";document.body.appendChild(box);
- const el=(tag,css,text,eltern=box)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;eltern.appendChild(e);return e};
- const info=el("div","position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;font:800 1.05rem Nunito,sans-serif;color:#fff;text-shadow:0 2px 4px #000;white-space:pre-line;pointer-events:none");
- const knopf=(text,css)=>el("button","position:absolute;touch-action:none;"+css,text);
- const tasten={};
- const halte=(b,code)=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);tasten[code]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>tasten[code]=false};
- if(matchMedia("(pointer:coarse)").matches){
-  [["▲","KeyW",78,"left",70],["▼","KeyS",14,"left",70],["◀","KeyA",14,"left",8],["▶","KeyD",14,"left",132],["⟲","KeyQ",150,"left",30],["⟳","KeyE",150,"left",110],["Sprung","Space",16,"right",12],["✊","KeyF",86,"right",12]].forEach(([t,c,u,seite,r])=>halte(knopf(t,`${seite}:${r}px;bottom:${u}px;min-width:56px;height:56px;padding:0 10px`),c));
- }
- let gier=0,neig=.45,fern=9,finger=null;
- box.onpointerdown=e=>{if(e.target===box){finger=[e.pointerId,e.clientX,e.clientY];box.setPointerCapture(e.pointerId)}};
- box.onpointermove=e=>{if(finger&&e.pointerId===finger[0]){gier-=(e.clientX-finger[1])*.007;neig=Math.max(.05,Math.min(1.4,neig+(e.clientY-finger[2])*.005));finger=[e.pointerId,e.clientX,e.clientY]}};
- box.onpointerup=box.onpointercancel=e=>{if(finger&&e.pointerId===finger[0])finger=null};
- box.onwheel=e=>{fern=Math.max(4,Math.min(22,fern+e.deltaY*.01))};
- const taste=e=>{if(/^(Key[WASDQEF]|Arrow|Space|Shift)/.test(e.code)){e.preventDefault();tasten[e.code]=e.type==="keydown"}};
- addEventListener("keydown",taste);addEventListener("keyup",taste);
-
- const punkte=[0,150,300,420,580,760,880];
- const namen=["🌲 Dichter Wald: Glas zwischen den Bäumen durch","🐗 Wildschweine: abwarten","🌊 Fluss: beide müssen auf die Brücke","⛰ Berg: F oder Shift halten","⛈ Gewitter: raus aus den gelben Kreisen","🪨 Steinschlag","🧱 Enge Tore: hintereinander durch"];
- let p,q,y,vy,risse,brueche=0,uhr=0,cp=0,schutz,fertig=false,letzt=null,zeit=0,schritte=0,einschlag=3,ende=null,los=false;
- const neu=()=>{const d=punkte[cp];p={x:weg(d),z:-d};q={x:weg(d),z:-d+L};y=vy=risse=0;schutz=2;gier=0};
- neu();
- function riss(n){if(schutz>0)return;risse+=n;schutz=1.2;if(risse>=3){brueche++;neu()}}
- function beenden(){window.spielSchritt=window.spielSzene=null;box.remove();document.body.classList.remove("spielt");removeEventListener("keydown",taste);removeEventListener("keyup",taste);zurueck()}
- knopf("✕ Lobby","right:10px;top:calc(92px + env(safe-area-inset-top));padding:8px 12px").onclick=beenden;
- function gewonnen(){fertig=true;
-  ende=el("div","position:absolute;left:50%;top:45%;translate:-50% -50%;background:#fff;border-radius:20px;padding:22px;width:min(90%,340px);display:grid;gap:14px");
-  el("b","font-size:1.4rem",`Glas geliefert! ${Math.floor(uhr/60)} min ${Math.floor(uhr%60)} s, ${brueche}× zerbrochen`,ende);
-  el("button","","Nochmal",ende).onclick=()=>{cp=brueche=uhr=0;fertig=false;ende.remove();neu()};
-  el("button","","Zurück zur Lobby",ende).onclick=beenden}
- // Abstand eines Kreises zur Linie Spieler–Bot
- const nah=(c,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((c.x-a.x)*dx+(c.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(a.x+dx*t-c.x,a.z+dz*t-c.z)};
- function schritt(dt){
-  zeit+=dt;schutz-=dt;for(const l of lauf)l.x=weg(-l.z)+Math.sin(zeit*l.tempo+l.p)*13;
-  if(fertig)return;uhr+=dt;
-  const d=-p.z,sturm=d>580&&d<760,steil=d>425&&d<575,halten=tasten.KeyF||tasten.ShiftLeft||tasten.ShiftRight;
-  let vor=(tasten.KeyW||tasten.ArrowUp?1:0)-(tasten.KeyS||tasten.ArrowDown?1:0),quer=(tasten.KeyD||tasten.ArrowRight?1:0)-(tasten.KeyA||tasten.ArrowLeft?1:0);
-  const l=Math.hypot(vor,quer)||1,tempo=steil?3:5.5;vor*=tempo/l;quer*=tempo/l;
-  let vx=-Math.sin(gier)*vor+Math.cos(gier)*quer,vz=-Math.cos(gier)*vor-Math.sin(gier)*quer;
-  if(sturm)vx+=Math.sin(zeit*.9)*1.6;
-  if(steil&&!halten)vz+=d<500?4:1.5;
-  const alt={p:{...p},q:{...q}};
-  p.x=Math.max(-30,Math.min(30,p.x+vx*dt));p.z=Math.min(2,p.z+vz*dt);
-  // Der Bot hält Abstand; Q/E schwenkt ihn um dich herum
-  let w=Math.atan2(q.z-p.z,q.x-p.x)+((tasten.KeyE?1:0)-(tasten.KeyQ?1:0))*1.8*dt;
-  q.x=p.x+Math.cos(w)*L;q.z=p.z+Math.sin(w)*L;
-  schritte+=Math.hypot(p.x-alt.p.x,p.z-alt.p.z);
-  if(tasten.Space&&y===0)vy=7;vy-=22*dt;y=Math.max(0,y+vy*dt);if(y===0&&vy<0)vy=0;
-  if(fest.some(c=>Math.abs(c.z-p.z)<5&&nah(c,p,q)<c.r+.12)){p=alt.p;q=alt.q;riss(1)}
-  if(y<.9&&lauf.some(c=>Math.abs(c.z-p.z)<5&&nah(c,p,q)<c.r))riss(2);
-  for(const k of[p,q])if(y===0&&fluss(-k.z)&&Math.abs(k.x-bruecke(-k.z))>1.8){brueche++;neu();return}
-  if(sturm){einschlag-=dt;
-   if(einschlag<-.25){einschlag=2.6;ring.position.set(p.x+zufall(-2,2)+vx*.8,.1,p.z+zufall(-2,2)+vz*.8)}
-   else if(einschlag<=0&&nah({x:ring.position.x,z:ring.position.z},p,q)<2.3)riss(1)}
-  while(cp<6&&-p.z>=punkte[cp+1]&&-q.z>=punkte[cp+1]-L){cp++;risse=0}
-  if(-p.z>=1000)gewonnen();
- }
- const auge=new T.Vector3();
- function pose(m,a,b){
-  m.figur.position.set(a.x,hoehe(a.x,a.z)+y,a.z);m.figur.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
-  const s=Math.sin(schritte*2.6)*.6;
-  m.beine.forEach((g,i)=>{const r=i?-1:1;g.a.rotation.x=y?-.4:s*r;g.b.rotation.x=y?.8:Math.max(0,s*r)});
-  m.arme.forEach(g=>{g.a.rotation.x=-.8;g.b.rotation.x=-.7});
- }
- window.spielSchritt=t=>{
-  const rest=letzt===null?0:Math.min((t-letzt)/1000,.1);letzt=t;
-  const n=Math.ceil(rest*120-.001);for(let i=0;i<n;i++)schritt(rest/n);
-  pose(ich,p,q);pose(bot,q,p);
-  const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,my=hoehe(mx,mz)+y;
-  glas.position.set(mx,my+1.25,mz);glas.lookAt(q.x,glas.position.y+(hoehe(q.x,q.z)-hoehe(p.x,p.z))/2,q.z);
-  rahmen.color.set([0xffffff,0xffd23f,0xff4a3a][Math.min(risse,2)]);
-  for(const l of lauf){l.g.position.set(l.x,hoehe(l.x,l.z)+(l.stein?1.2:0),l.z);
-   if(l.stein)l.g.rotation.z=-l.x/1.3;else l.g.rotation.y=Math.cos(zeit*l.tempo+l.p)<0?Math.PI:0}
-  const d=-p.z,sturm=d>580&&d<760,hell=sturm&&einschlag<=0;
-  himmel.set(hell?0xe8f0ff:sturm?0x2a3140:0x9fc8e8);spiel.fog.color.copy(himmel);sonne.intensity=sturm?.15:.7;
-  regen.visible=sturm;regen.position.set(mx,my-(zeit*14%9),mz);
-  ring.visible=sturm&&einschlag>0&&einschlag<1.4;blitz.visible=hell;blitz.position.set(ring.position.x,20,ring.position.z);
-  auge.set(mx+Math.sin(gier)*Math.cos(neig)*fern,my+1.5+Math.sin(neig)*fern,mz+Math.cos(gier)*Math.cos(neig)*fern);
-  auge.y=Math.max(auge.y,hoehe(auge.x,auge.z)+1);cam.position.copy(auge);cam.lookAt(mx,my+1.2,mz);
-  info.textContent=`${Math.max(0,Math.round(d))} / 1000 m · Risse: ${risse}/3 · Brüche: ${brueche}\n${namen[cp]}`;
- };
- document.activeElement.blur();
-}
+$("out").onclick=()=>signOut(auth).then(()=>location.reload());
 </script>
 </body>
 </html>
