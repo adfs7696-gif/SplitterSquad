@@ -75,7 +75,7 @@ $("start").onclick=()=>{
  let t=3;
  const tick=()=>{
   if(t>0){$("status").textContent=`Start in ${t--} …`;setTimeout(tick,1000)}
-  else $("status").textContent="Los geht’s!";
+  else{$("status").textContent="";starteObby()}
  };
  tick();
 };
@@ -437,10 +437,122 @@ function bild(t){
  wind.value=ruhig?0:t*.002;
  for(const f of tiere)f(t*.001);
  zeit.value=ruhig?0:t*.001;
- r.render(sz,cam);requestAnimationFrame(bild);
+ if(!window.imSpiel)r.render(sz,cam);requestAnimationFrame(bild);
 }
 requestAnimationFrame(bild);
 })();
+</script>
+<script>
+// SplitterSquad Obby
+function starteObby(){
+ const zurueckLobby=()=>{document.getElementById("start").disabled=false;document.getElementById("status").textContent=""};
+ let r;try{r=new THREE.WebGLRenderer({antialias:true})}catch(e){zurueckLobby();document.getElementById("status").textContent="3D konnte nicht gestartet werden.";return}
+ window.imSpiel=true;
+ const el=(tag,css,text,eltern)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;eltern.appendChild(e);return e};
+ const box=el("div","position:fixed;inset:0;z-index:10;touch-action:none;user-select:none;-webkit-user-select:none","",document.body);
+ r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);
+ const sz=new THREE.Scene();sz.background=new THREE.Color(0x8fd3fa);sz.fog=new THREE.Fog(0x8fd3fa,35,90);
+ const cam=new THREE.PerspectiveCamera(65,1,.1,200);
+ sz.add(new THREE.HemisphereLight(0xffffff,0x665577,.8));
+ const sonne=new THREE.DirectionalLight(0xffffff,.6);sonne.position.set(5,10,7);sz.add(sonne);
+ const quader=(w,h,d,farbe,x,y,z,eltern=sz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:farbe}));m.position.set(x,y,z);eltern.add(m);return m};
+ quader(300,1,300,0xff5a1f,0,-12,-50);
+
+ // Map: Mitte x, Oberkante y, Mitte z, Breite, Tiefe, Farbe, Extras
+ const teile=[];
+ function teil(x,y,z,w,d,farbe,extra={},h=1){const m=quader(w,h,d,farbe,x,y-h/2,z);teile.push({m,w,h,d,x0:x,dx:0,...extra})}
+ teil(0,0,0,8,8,0x55b86a);
+ teil(0,0,-9,4,4,0x4b8fe0);
+ teil(0,.5,-15.5,3,3,0x9b6be0);
+ teil(2,1,-21.5,3,3,0xe06bb0);
+ teil(0,1,-28.5,6,5,0xffd23f,{cp:true});
+ teil(0,1,-39,.9,11,0xb98555);
+ teil(0,1,-49,4,4,0x4b8fe0);
+ teil(0,1,-56,4,8,0x8890a0);
+ teil(0,1.5,-56,4,1,0xff2a2a,{lava:true},.5);
+ teil(0,1,-65,6,5,0xffd23f,{cp:true});
+ teil(0,1,-72.5,4,4,0x2fc4c0,{weite:3,takt:1.1});
+ teil(0,1,-79.5,4,4,0x2fc4c0,{weite:-3,takt:1.1});
+ teil(0,1.5,-87,3,4,0x9b6be0);
+ teil(0,2,-95,6,6,0xffc400,{ziel:true});
+ for(const x of[-2.5,2.5])quader(.3,4,.3,0xffffff,x,4,-96);
+ quader(5.3,1,.3,0xff4f81,0,6,-96);
+
+ // Spielfigur
+ const figur=new THREE.Group();sz.add(figur);
+ quader(.7,.8,.45,0xb83a32,0,1.05,0,figur);
+ quader(.5,.5,.5,0xf2c29a,0,1.72,0,figur);
+ quader(.55,.18,.55,0xffd23f,0,2.05,0,figur);
+ const beine=[-.18,.18].map(x=>{const g=new THREE.Group();g.position.set(x,.65,0);figur.add(g);quader(.28,.65,.3,0x24304a,0,-.32,0,g);return g});
+
+ const info=el("div","position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;text-align:center;font:800 1.3rem Nunito,sans-serif;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none","",box);
+ const knopf=(text,css,eltern=box)=>el("button","position:absolute;"+css,text,eltern);
+ const tasten={};
+ const halte=(b,code)=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);tasten[code]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>tasten[code]=false};
+ if(matchMedia("(pointer:coarse)").matches){
+  [["▲","KeyW",80,140],["▼","KeyS",80,20],["◀","KeyA",14,80],["▶","KeyD",146,80]].forEach(([t,c,l,b])=>halte(knopf(t,`left:${l}px;bottom:${b}px;width:60px;height:56px;padding:0`),c));
+  halte(knopf("Sprung","right:18px;bottom:50px;width:100px;height:100px;border-radius:50%"),"Space");
+ }
+ const taste=e=>{if(/^(Key[WASD]|Arrow|Space)/.test(e.code)){e.preventDefault();tasten[e.code]=e.type==="keydown"}};
+ addEventListener("keydown",taste);addEventListener("keyup",taste);
+ const groesse=()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+ addEventListener("resize",groesse);groesse();
+
+ const p={x:0,y:0,z:0,vy:0,boden:null};
+ let start={x:0,y:0,z:0},zeit=0,uhr=0,tode=0,fertig=false,letzt=null,laeuft=true,ende=null;
+ const zumStart=()=>{Object.assign(p,start,{vy:0,boden:null})};
+ function beenden(){
+  laeuft=false;window.imSpiel=false;
+  removeEventListener("keydown",taste);removeEventListener("keyup",taste);removeEventListener("resize",groesse);
+  r.dispose();r.forceContextLoss();box.remove();zurueckLobby();
+ }
+ knopf("✕ Lobby","right:10px;top:calc(50px + env(safe-area-inset-top));padding:8px 12px").onclick=beenden;
+ function gewonnen(){
+  fertig=true;
+  ende=el("div","position:absolute;left:50%;top:40%;translate:-50% -50%;background:#fff;border-radius:20px;padding:22px;text-align:center;width:min(90%,340px);display:grid;gap:14px","",box);
+  el("b","font-size:1.5rem",`Geschafft! ${uhr.toFixed(1)} s, ${tode}× gefallen`,ende);
+  el("button","","Nochmal",ende).onclick=()=>{start={x:0,y:0,z:0};uhr=tode=0;fertig=false;ende.remove();zumStart()};
+  el("button","","Zurück zur Lobby",ende).onclick=beenden;
+ }
+ // Überschneidet die Figur dieses Teil?
+ const trifft=t=>{const m=t.m.position;return Math.abs(p.x-m.x)<t.w/2+.3&&Math.abs(p.z-m.z)<t.d/2+.3&&p.y<m.y+t.h/2-.01&&p.y+1.8>m.y-t.h/2};
+ function schritt(dt){
+  zeit+=dt;if(!fertig)uhr+=dt;
+  for(const t of teile)if(t.weite){const x=t.x0+Math.sin(zeit*t.takt)*t.weite;t.dx=x-t.m.position.x;t.m.position.x=x}
+  if(p.boden)p.x+=p.boden.dx;
+  let vx=(tasten.KeyD||tasten.ArrowRight?1:0)-(tasten.KeyA||tasten.ArrowLeft?1:0);
+  let vz=(tasten.KeyS||tasten.ArrowDown?1:0)-(tasten.KeyW||tasten.ArrowUp?1:0);
+  if(fertig)vx=vz=0;
+  const l=Math.hypot(vx,vz)||1;vx*=7/l;vz*=7/l;
+  if(tasten.Space&&p.boden&&!fertig){p.vy=9;p.boden=null}
+  for(const[achse,v]of[["x",vx],["z",vz]]){const alt=p[achse];p[achse]+=v*dt;if(teile.some(t=>!t.lava&&trifft(t)))p[achse]=alt}
+  const vorher=p.y;p.vy-=25*dt;p.y+=p.vy*dt;p.boden=null;
+  for(const t of teile){
+   if(!trifft(t))continue;
+   if(t.lava){tode++;zumStart();return}
+   const oben=t.m.position.y+t.h/2;
+   if(p.vy<=0&&vorher>=oben-.05){
+    p.y=oben;p.vy=0;p.boden=t;
+    if(t.cp)start={x:t.m.position.x,y:oben,z:t.m.position.z};
+    if(t.ziel&&!fertig)gewonnen();
+   }
+  }
+  if(p.y<-8){tode++;zumStart()}
+  if(vx||vz){figur.rotation.y=Math.atan2(vx,vz);const a=Math.sin(zeit*12)*.7;beine[0].rotation.x=a;beine[1].rotation.x=-a}
+  else beine[0].rotation.x=beine[1].rotation.x=0;
+ }
+ function bild(t){
+  if(!laeuft)return;
+  let rest=letzt===null?0:Math.min((t-letzt)/1000,.1);letzt=t;
+  while(rest>0){const dt=Math.min(rest,1/120);schritt(dt);rest-=dt}
+  figur.position.set(p.x,p.y,p.z);
+  cam.position.set(p.x*.7,p.y+5,p.z+8.5);cam.lookAt(p.x,p.y+1,p.z-3);
+  info.textContent=`⏱ ${uhr.toFixed(1)} s · Stürze: ${tode}`;
+  r.render(sz,cam);requestAnimationFrame(bild);
+ }
+ document.activeElement.blur();
+ requestAnimationFrame(bild);
+}
 </script>
 </body>
 </html>
