@@ -2,56 +2,37 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SplitterSquad – Lobby</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#10294a;min-height:100vh;
- background:linear-gradient(#5cc0f5,#c8efff);display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px;text-align:center}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#10294a;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;text-align:center;background:linear-gradient(#2b2966,#db546b 45%,#ff8c40 70%) fixed}
 h1{font:400 clamp(2.6rem,11vw,5.5rem)/1 "Lilita One",Impact,sans-serif;color:#fff;text-shadow:0 6px 0 #10294a}
-.stage{width:min(100%,520px);height:300px;position:relative;perspective:700px}
-.glass{position:absolute;left:18%;right:18%;top:60px;height:180px;transform:rotateX(55deg);
- background:linear-gradient(125deg,#ffffffaa,#8fe3ff55 40%,#ffffffbb 46%,#8fe3ff44 55%);border:4px solid #fff;box-shadow:0 26px 0 #10294a22}
-.p{position:absolute;width:84px;transform:translate(-50%,-50%);font-size:.85rem;font-weight:800;overflow-wrap:anywhere}
-.p i{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:10px;border:3px solid #10294a;background:var(--c);box-shadow:0 6px 0 #10294a44}
-.p.leer i{background:#ffffff66;border-style:dashed;box-shadow:none}
-.p.da i{animation:hop .5s}
-@keyframes hop{50%{translate:0 -18px}}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-input,button{font:800 1rem Nunito,system-ui,sans-serif;border:3px solid #10294a;border-radius:12px;padding:12px 18px;color:#10294a}
-input{background:#fff;width:220px}
-button{background:#ffd23f;cursor:pointer;box-shadow:0 5px 0 #10294a}
+button{font:800 1rem Nunito,system-ui,sans-serif;border:3px solid #10294a;border-radius:12px;color:#10294a;background:#ffd23f;cursor:pointer;box-shadow:0 5px 0 #10294a}
 button:active{translate:0 4px;box-shadow:0 1px 0 #10294a}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:4px solid #fff;outline-offset:3px}
-#status{min-height:1.5em;font-weight:800;font-size:1.15rem}
-
+#status{min-height:1.5em;font-weight:800;font-size:1.15rem;color:#fff;text-shadow:0 2px 4px #10294a}
+#start{font-size:1.6rem;padding:16px 56px}
 #land{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 .wolke{animation:zieh 40s ease-in-out infinite alternate}
 @keyframes zieh{to{transform:translateX(120px)}}
-body{background:linear-gradient(#2b2966,#db546b 45%,#ff8c40 70%) fixed}
-body>p:not(#status){background:#10294a;color:#fff;border-radius:99px;padding:8px 18px}
-.stage{height:330px}
-.glass{animation:schweb 3s ease-in-out infinite}
-@keyframes schweb{50%{translate:0 -10px}}
-.p i{width:52px;height:56px;border-radius:18px 18px 12px 12px;position:relative}
-.p i::before{content:"";position:absolute;left:11px;top:17px;width:8px;height:11px;border-radius:9px;background:#10294a;box-shadow:20px 0 #10294a}
-.p i::after{content:"";position:absolute;left:16px;top:35px;width:14px;height:7px;border-bottom:3px solid #10294a;border-radius:0 0 14px 14px}
-.p.leer i::before,.p.leer i::after{display:none}
-.p span{display:inline-block;background:#fff;border-radius:8px;padding:2px 8px;max-width:100%}
-.menue{background:#ffffffe0;border:3px solid #10294a;border-radius:22px;padding:16px;display:grid;gap:14px;box-shadow:0 8px 0 #10294a55;width:min(100%,520px)}
 #welt{position:fixed;top:0;left:0;z-index:-1}
-body{justify-content:center}
-#status{color:#fff;text-shadow:0 2px 4px #10294a}
-#start{font-size:1.6rem;padding:16px 56px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+#hallo{color:#fff;font-weight:800;text-shadow:0 2px 4px #10294a}
+#abmelden{padding:8px 16px}
+#anmelden{font-size:1.2rem;padding:14px 28px}
 </style>
 </head>
 <body>
-<svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="930" cy="190" r="100" fill="#fff3b0" opacity=".45"/><circle cx="930" cy="190" r="62" fill="#ffe36e"/><g class="wolke" fill="#fff"><path d="M150 180q10-50 65-40 30-45 80-10 60-5 55 50z"/><path d="M620 110q10-35 45-28 25-30 60-5 40 0 38 33z"/></g><path d="M0 520L220 270 390 470 600 230 850 500 1020 320 1200 480V800H0z" fill="#7d9fd1"/><path d="M220 270l55 63-35-10-25 22-22-18-27 12zM600 230l62 67-37-12-28 26-24-22-30 10zM1020 320l52 46-35-7-22 20-20-18-24 8z" fill="#fff"/><path d="M0 500Q200 420 450 510T900 490T1200 470V800H0z" fill="#69bd72"/><path d="M30 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M78 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M126 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M174 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M222 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M270 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M318 510l26 -75 26 75z" fill="#2f8a5b"/><path d="M870 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M916 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M962 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M1008 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M1054 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M1100 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M1146 505l29 -82 29 82z" fill="#2f8a5b"/><path d="M0 560Q300 500 600 560T1200 540V800H0z" fill="#4bb0e3"/><path d="M180 590h120M760 575h150M480 615h90" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M0 640Q250 590 600 650T1200 620V800H0z" fill="#4fa84f"/><path d="M20 720l52 -150 52 150z" fill="#1f6b45"/><path d="M75 720l52 -150 52 150z" fill="#1f6b45"/><path d="M1080 720l52 -150 52 150z" fill="#1f6b45"/><path d="M1140 720l52 -150 52 150z" fill="#1f6b45"/></svg>
+<svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="930" cy="190" r="100" fill="#fff3b0" opacity=".45"/><circle cx="930" cy="190" r="62" fill="#ffe36e"/><g class="wolke" fill="#fff"><path d="M150 180q10-50 65-40 30-45 80-10 60-5 55 50z"/><path d="M620 110q10-35 45-28 25-30 60-5 40 0 38 33z"/></g><path d="M0 520L220 270 390 470 600 230 850 500 1020 320 1200 480V800H0z" fill="#7d9fd1"/><path d="M220 270l55 63-35-10-25 22-22-18-27 12zM600 230l62 67-37-12-28 26-24-22-30 10zM1020 320l52 46-35-7-22 20-20-18-24 8z" fill="#fff"/><path d="M0 500Q200 420 450 510T900 490T1200 470V800H0z" fill="#69bd72"/><path d="M30 510l26-75 26 75zM78 510l26-75 26 75zM126 510l26-75 26 75zM174 510l26-75 26 75zM222 510l26-75 26 75zM270 510l26-75 26 75zM318 510l26-75 26 75z" fill="#2f8a5b"/><path d="M870 505l29-82 29 82zM916 505l29-82 29 82zM962 505l29-82 29 82zM1008 505l29-82 29 82zM1054 505l29-82 29 82zM1100 505l29-82 29 82zM1146 505l29-82 29 82z" fill="#2f8a5b"/><path d="M0 560Q300 500 600 560T1200 540V800H0z" fill="#4bb0e3"/><path d="M180 590h120M760 575h150M480 615h90" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M0 640Q250 590 600 650T1200 620V800H0z" fill="#4fa84f"/><path d="M20 720l52-150 52 150zM75 720l52-150 52 150zM1080 720l52-150 52 150zM1140 720l52-150 52 150z" fill="#1f6b45"/></svg>
 <h1>SplitterSquad</h1>
-<button id="start">Spielen</button>
+<button id="anmelden" hidden>Mit Google anmelden</button>
+<p id="hallo" hidden></p>
+<button id="start" hidden>Spielen</button>
+<button id="abmelden" hidden>Abmelden</button>
 <p id="status" aria-live="polite"></p>
 
 <script>
@@ -66,17 +47,45 @@ $("start").onclick=()=>{
  tick();
 };
 </script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAo_gLT2CaHA6mCLPPFbI9fsIVPz8Ukfyw",
+ authDomain:"splittersquad-b108f.firebaseapp.com",
+ projectId:"splittersquad-b108f",
+ storageBucket:"splittersquad-b108f.firebasestorage.app",
+ messagingSenderId:"989010174265",
+ appId:"1:989010174265:web:abcb45715370d4c9ff88e8"
+};
+const auth=getAuth(initializeApp(firebaseConfig));
+auth.languageCode="de";
+
+onAuthStateChanged(auth,nutzer=>{
+ const an=!!nutzer;
+ $("anmelden").hidden=an;
+ for(const id of["hallo","start","abmelden"])$(id).hidden=!an;
+ $("hallo").textContent=an?`Hallo, ${(nutzer.displayName||"Spieler").split(" ")[0]}!`:"";
+ $("status").textContent="";
+});
+$("anmelden").onclick=()=>{
+ $("status").textContent="";
+ signInWithPopup(auth,new GoogleAuthProvider()).catch(f=>{$("status").textContent=`Anmeldung fehlgeschlagen (${f.code})`});
+};
+$("abmelden").onclick=()=>signOut(auth).then(()=>location.reload());
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
-if(!window.THREE)return; // ohne Internet bleibt das gemalte Bild
+if(!window.THREE)return;
 let r;try{r=new THREE.WebGLRenderer({antialias:true})}catch(e){return}
 r.domElement.id="welt";r.setPixelRatio(Math.min(devicePixelRatio,2));
 document.body.prepend(r.domElement);document.getElementById("land").remove();
-const sz=new THREE.Scene();sz.background=new THREE.Color(0x8fd3fa);sz.fog=new THREE.Fog(0x8fd3fa,70,200);
+const sz=new THREE.Scene();sz.fog=new THREE.Fog(0xd9806a,70,200);
 const cam=new THREE.PerspectiveCamera(60,1,.1,400);
-sz.add(new THREE.HemisphereLight(0xffffff,0x4a7a4a,.75));
-const sonne=new THREE.DirectionalLight(0xfff1c0,.8);sonne.position.set(30,50,20);sz.add(sonne);
+const licht=new THREE.HemisphereLight(0xffc2a0,0x3a3550,.6);sz.add(licht);
+const sonne=new THREE.DirectionalLight(0xff9a4a,1.05);sonne.position.set(65,42,-45);sz.add(sonne);
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 function neu(geo,c,x,y,z,eltern=sz){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);eltern.add(m);return m}
 // Hügelboden mit Mulde für den See
@@ -84,13 +93,13 @@ const hoehe=(x,z)=>{const d=Math.hypot(x,z);return d<22?-2:Math.min((d-22)*.3,4)
 const g=new THREE.PlaneGeometry(320,320,90,90);g.rotateX(-Math.PI/2);
 const v=g.attributes.position;
 for(let i=0;i<v.count;i++)v.setY(i,hoehe(v.getX(i),v.getZ(i)));
-g.computeVertexNormals();const boden=neu(g,0x55703a,0,0,0);
-const see=neu(new THREE.CircleGeometry(30,64),0x2f5f73,0,-.6,0);see.material=new THREE.MeshPhongMaterial({color:0x2c5668,specular:0xbfd8ee,shininess:90,transparent:true,opacity:.93});see.rotation.x=-Math.PI/2;
+g.computeVertexNormals();const boden=neu(g,0x66772f,0,0,0);
+const see=neu(new THREE.CircleGeometry(30,64),0x5a3f5e,0,-.6,0);see.rotation.x=-Math.PI/2;
 // Bäume und Gras
 const zz=(a,b)=>a+Math.random()*(b-a);
 const o=new THREE.Object3D(),farbe=new THREE.Color();
 function menge(geo,m,n){const im=new THREE.InstancedMesh(geo,m,n);im.count=0;im.frustumCulled=false;sz.add(im);return im}
-function setz(im,h,sat,l){o.updateMatrix();im.setMatrixAt(im.count,o.matrix);if(h!==undefined){if(!im.instanceColor)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count*3),3);}if(h!==undefined)im.setColorAt(im.count,farbe.setHSL(h,sat,l));im.count++}
+function setz(im,h,sat,l){o.updateMatrix();im.setMatrixAt(im.count,o.matrix);if(h!==undefined){if(!im.instanceColor)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count*3),3);im.setColorAt(im.count,farbe.setHSL(h,sat,l))}im.count++}
 // Blätterbüschel als gemalte Textur
 const c=document.createElement("canvas");c.width=c.height=256;const k=c.getContext("2d");
 function einBlatt(x,y,w,l){
@@ -126,7 +135,7 @@ for(let i=0;i<120;i++){
   for(let n=0;n<60;n++){const t=n/60,w=n*2.4,rad=(1-t)*2.6*g2;
    if(n%2===0)ast(new THREE.Vector3(x,y+(2.4+t*7.5)*g2,z),new THREE.Vector3(x+Math.cos(w)*rad,y+(1.9+t*7.5)*g2,z+Math.sin(w)*rad),.09*g2);
    blatt(x+Math.cos(w)*rad*.7,y+(2+t*7.5)*g2,z+Math.sin(w)*rad*.7,(1.2+(1-t)*1.6)*g2,.36,zz(.18,.26));}
- }else{ // Laubbaum: knorriger Stamm, Wurzeln, verzweigte Äste
+ }else{ // Laubbaum
   const nah=d<50,ton=zz(.22,.3);
   let von=fuss;
   for(let q=1;q<=3;q++){const zu=new THREE.Vector3(x+zz(-.25,.25),y+q*1.25*g2,z+zz(-.25,.25));ast(von,zu,(.62-q*.07)*g2);von=zu}
@@ -137,7 +146,6 @@ for(let i=0;i<120;i++){
   zweig(von,hoch.clone(),3*g2,.28*g2,nah?3:2,ton,g2);
  }
 }
-// ein Ast mit Knick, der sich weiter verzweigt
 function zweig(start,richtung,len,dick,tiefe,ton,g2){
  const mitte=start.clone().addScaledVector(richtung,len*.55);
  mitte.x+=zz(-.3,.3)*len*.4;mitte.y+=zz(-.2,.3)*len*.3;mitte.z+=zz(-.3,.3)*len*.4;
@@ -150,7 +158,7 @@ function zweig(start,richtung,len,dick,tiefe,ton,g2){
  }
  if(tiefe===1)blatt(ende.x,ende.y,ende.z,1.2*g2,ton,zz(.27,.4));
 }
-// Gras: spitze, leicht gebogene Halme, die im Wind wehen
+// Gras im Wind
 const halm=new THREE.PlaneGeometry(.13,1,1,5);halm.translate(0,.5,0);
 const hp=halm.attributes.position;
 for(let i=0;i<hp.count;i++){const y=hp.getY(i);hp.setX(i,hp.getX(i)*(1-Math.pow(y,2.5)*.95));hp.setZ(i,y*y*.55);hp.setY(i,y-y*y*y*.22)}
@@ -175,11 +183,10 @@ for(let i=0;i<1800;i++){
  o.position.set(x,hoehe(x,z)+zz(.5,.9),z);o.scale.setScalar(zz(.7,1.2));
  setz(blumen,[.14,0,.78][i%3],.9,i%3?.85:.6);
 }
-function zz2(a,b){return a+Math.random()*(b-a)}
 // Berge
 const fels=new THREE.MeshLambertMaterial({vertexColors:true});
 for(let i=0;i<22;i++){
- const a=i/22*Math.PI*2+Math.random()*.2,h=26+Math.random()*30,rad=h*zz2(.9,1.4);
+ const a=i/22*Math.PI*2+Math.random()*.2,h=26+Math.random()*30,rad=h*zz(.9,1.4);
  const bg=new THREE.ConeGeometry(rad,h,48,24,true),q=bg.attributes.position,f=[];
  for(let j=0;j<q.count;j++){
   const x=q.getX(j),y=q.getY(j),z=q.getZ(j),t=y/h+.5,w=Math.atan2(z,x);
@@ -191,12 +198,6 @@ for(let i=0;i<22;i++){
  }
  bg.setAttribute("color",new THREE.Float32BufferAttribute(f,3));bg.computeVertexNormals();
  const berg=new THREE.Mesh(bg,fels);berg.position.set(Math.cos(a)*125,h/2-2,Math.sin(a)*125);sz.add(berg);
-}
-const wolken=new THREE.Group();sz.add(wolken);
-const kugel=new THREE.IcosahedronGeometry(4,1);
-for(let i=0;i<10;i++){
- const a=i*.63,x=Math.cos(a)*75,z=Math.sin(a)*75,y=32+i%3*6;
- for(let k=-1;k<2;k++)neu(kugel,0xffffff,x+k*4,y+(k?0:1.5),z,wolken).scale.setScalar(k?.8:1.2);
 }
 // Leben
 const tiere=[];
@@ -235,11 +236,67 @@ for(let i=0;i<120;i++){ // fallende Blätter
  const g=tier((g,t)=>{const y=12-(t*1.2+p)%12;g.position.set(Math.cos(a)*r+Math.sin(t+p)*2,y,Math.sin(a)*r);g.rotation.set(t*2+p,p,t+p)});
  const m=neu(new THREE.CircleGeometry(.22,5),i%2?0xd9a521:0x7fbf3a,0,0,0,g);m.material.side=THREE.DoubleSide;
 }
+// Zwei Träger laufen mit einer Glasplatte im Oval über das Holzdeck
+const box=(b,h,t,c,x,y,z,p)=>neu(new THREE.BoxGeometry(b,h,t),c,x,y,z,p);
+for(let i=0;i<20;i++)box(.85,.3,9,i%2?0x8a5a35:0x9c6a40,-8.55+i*.9,-.35,22);
+const trupp=new THREE.Group();trupp.scale.setScalar(1.15);sz.add(trupp);
+const rund=(r,c,x,y,z,p,sx=1,sy=1,s_z=1)=>{const m=neu(new THREE.SphereGeometry(r,20,14),c,x,y,z,p);m.scale.set(sx,sy,s_z);return m};
+// Glied zwischen zwei Punkten
+const glied=(r1,r2,c,p)=>neu(new THREE.CylinderGeometry(r2,r1,1,12),c,0,0,0,p);
+function spann(m,a,b){const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);m.scale.y=d.length();m.quaternion.setFromUnitVectors(hoch,d.normalize())}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function traeger(seite,hemd,hose,haut,haar){
+ const t=new THREE.Group();t.position.x=seite*2.15;t.rotation.y=seite>0?Math.PI:0;trupp.add(t);
+ const koerper=new THREE.Group();t.add(koerper);
+ neu(new THREE.CylinderGeometry(.42,.3,1.05,16),hemd,0,1.95,0,koerper).scale.z=1.25;
+ rund(.42,hemd,0,2.46,0,koerper,.95,.45,1.25);
+ rund(.32,hose,0,1.4,0,koerper,.95,.75,1.3);
+ neu(new THREE.CylinderGeometry(.13,.14,.25,12),haut,0,2.68,0,koerper);
+ rund(.31,haut,.02,3,0,koerper,.95,1.15,.95);
+ rund(.33,haar,-.04,3.1,0,koerper,1,.95,1);
+ rund(.07,haut,.31,2.97,0,koerper,1,1.2,.8);
+ for(const z of[-1,1]){rund(.04,0x222222,.28,3.06,z*.11,koerper);rund(.08,haut,0,3,z*.3,koerper,.7,1.2,.5)}
+ box(.03,.025,.16,0x8a4a40,.28,2.84,0,koerper);
+ const beine=[-.22,.22].map(z=>{
+  const h=new THREE.Group();h.position.set(0,1.4,z);t.add(h);
+  spann(glied(.19,.14,hose,h),V(0,0,0),V(0,-.66,0));
+  const k=new THREE.Group();k.position.y=-.66;h.add(k);
+  rund(.14,hose,0,0,0,k);spann(glied(.14,.1,hose,k),V(0,0,0),V(0,-.62,0));
+  rund(.17,0x2a1f1a,.1,-.66,0,k,1.6,.7,.95);
+  return{h,k}});
+ const arme=[-1,1].map(z=>({z,o:glied(.14,.11,hemd,trupp),u:glied(.1,.07,haut,trupp),e:rund(.11,haut,0,0,0,trupp),s:rund(.16,hemd,0,0,0,trupp),hand:rund(.11,haut,0,0,0,trupp,1,1.15,.9)}));
+ return{seite,t,koerper,beine,arme};
+}
+const typen=[traeger(-1,0xb83a32,0x2b3a55,0xe8b48c,0x3a2418),traeger(1,0x2f5f9e,0x3b3b40,0xc68a62,0x141010)];
+const glas=new THREE.Group();trupp.add(glas);
+const scheibe=box(3.2,2.2,.08,0xcdf4ff,0,0,0,glas);
+scheibe.material=new THREE.MeshPhongMaterial({color:0xbfefff,transparent:true,opacity:.3,shininess:150,specular:0xffffff,emissive:0x1c3a48,depthWrite:false});
+for(const[b,h,x,y]of[[3.22,.05,0,1.1],[3.22,.05,0,-1.1],[.05,2.22,-1.6,0],[.05,2.22,1.6,0]])box(b,h,.1,0xd8fbff,x,y,0,glas);
+for(const[x,y,l]of[[-.6,.3,1.3],[-.2,.1,.8]])box(.05,l,.09,0xffffff,x,y,0,glas).rotation.z=-.7;
+tiere.push(t=>{
+ const a=t*.33;
+ trupp.position.set(Math.cos(a)*6,-.2,22+Math.sin(a)*2.6);
+ trupp.rotation.y=Math.atan2(-Math.cos(a)*2.6,-Math.sin(a)*6);
+ // die Platte wird abwechselnd stehend und liegend getragen
+ const liegt=Math.max(0,Math.min(1,.5+Math.sin(t*.45)*1.6)),w=liegt*Math.PI/2,schritt=t*5;
+ glas.position.y=1.8+Math.sin(schritt*2)*.02;glas.rotation.x=w;
+ typen.forEach((p,i)=>{
+  const s=schritt+i*1.4,wipp=Math.abs(Math.cos(s))*.06;
+  p.t.position.y=wipp;p.koerper.rotation.z=-.06;p.koerper.position.x=-.08;
+  p.beine.forEach((b,j)=>{const q=s+j*Math.PI;b.h.rotation.z=Math.sin(q)*.4;b.k.rotation.z=-Math.max(0,Math.cos(q))*.75});
+  for(const arm of p.arme){
+   const z=arm.z*-p.seite; // Seite des Arms in Trupp-Koordinaten
+   const schulter=V(p.seite*2.08,2.38+wipp,z*.52);
+   const hand=V(p.seite*1.62,glas.position.y+z*.65*Math.cos(w),z*.65*Math.sin(w));
+   const ell=schulter.clone().lerp(hand,.5);ell.y-=.22;ell.x+=p.seite*.1;ell.z+=z*.1;
+   spann(arm.o,schulter,ell);spann(arm.u,ell,hand);arm.e.position.copy(ell);arm.s.position.copy(schulter);arm.hand.position.copy(hand);
+  }
+ });
+});
 // Himmel mit Sonne und weichen Wolken
-wolken.visible=false;
 const zeit={value:0};
 const himmel=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({
- side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{zeit,sonneDir:{value:sonne.position.clone().normalize()}},
+ side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{zeit,sonneDir:{value:new THREE.Vector3(.22,.27,-1).normalize()}},
  vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform float zeit;uniform vec3 sonneDir;varying vec3 d;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -252,14 +309,12 @@ const himmel=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.Shader
   float w=smoothstep(.48,.78,fbm(p));float schatten=fbm(p+sonneDir.xz*.12);
   c=mix(c,mix(vec3(1.,.62,.45),vec3(.40,.22,.40),smoothstep(.45,.75,schatten)),w*smoothstep(.02,.2,y));
   gl_FragColor=vec4(c,1.);}`}));
-sz.add(himmel);sz.fog.color.set(0xbdd6ea);
+sz.add(himmel);
 // Sonnenschatten
-sonne.position.multiplyScalar(2);sonne.intensity=.85;sz.children.find(l=>l.isHemisphereLight).intensity=.65;sonne.color.set(0xffe8bd);
 r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
 sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);sonne.shadow.bias=-.001;
 Object.assign(sonne.shadow.camera,{left:-90,right:90,top:90,bottom:-90,far:300});sonne.shadow.camera.updateProjectionMatrix();
 laub.castShadow=holz.castShadow=true;boden.receiveShadow=gras.receiveShadow=holz.receiveShadow=true;
-r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
 // Rinde und Erdboden als Texturen
 function textur(w,maler){const c=document.createElement("canvas");c.width=c.height=w;maler(c.getContext("2d"));
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
@@ -268,18 +323,11 @@ holz.material.map=textur(128,k=>{k.fillStyle="#ccc";k.fillRect(0,0,128,128);
 boden.material.map=textur(256,k=>{k.fillStyle="#bbb";k.fillRect(0,0,256,256);
  for(let i=0;i<6000;i++){k.fillStyle=`hsl(${zz(30,90)},25%,${zz(35,100)}%)`;k.fillRect(zz(0,256),zz(0,256),zz(1,4),zz(1,4))}});
 boden.material.map.repeat.set(40,40);
-// Wind auch in den Baumkronen
+// Wind in den Baumkronen
 laub.material.onBeforeCompile=sh=>{sh.uniforms.wind=wind;sh.fragmentShader=sh.fragmentShader.replace(/gl_FrontFacing/g,"true");
  sh.vertexShader="uniform float wind;\n"+sh.vertexShader.replace("#include <beginnormal_vertex>","vec3 objectNormal=normalize(transpose(mat3(instanceMatrix))*vec3(.2,1.,.3));").replace("#include <begin_vertex>",
  "#include <begin_vertex>\ntransformed.x+=sin(wind*.8+instanceMatrix[3].x+instanceMatrix[3].y)*.08;")};
-// Sonnenuntergang
-himmel.material.uniforms.sonneDir.value.set(.22,.27,-1).normalize();
-sonne.position.set(65,42,-45);sonne.color.set(0xff9a4a);sonne.intensity=1.05;
-const licht=sz.children.find(l=>l.isHemisphereLight);
-licht.color.set(0xffc2a0);licht.groundColor.set(0x3a3550);licht.intensity=.6;
-sz.fog.color.set(0xd9806a);see.material.color.set(0x5a3f5e);see.material.specular.set(0xffa860);
-r.shadowMap.needsUpdate=true;
-// Ferngras: breitere Büschel bis zum Horizont
+// Ferngras
 const n2=innerWidth<700?50000:130000,fern=menge(halm,gm,n2);
 for(let i=0;i<n2;i++){
  const a=zz(0,6.28),d=Math.sqrt(zz(30*30,108*108)),x=Math.cos(a)*d,z=Math.sin(a)*d;
@@ -287,9 +335,9 @@ for(let i=0;i<n2;i++){
  o.position.set(x,hoehe(x,z)-.15,z);o.rotation.set(zz(-.3,.3),zz(0,6.28),zz(-.3,.3));o.scale.set(br,zz(.9,1.9),1.2);
  setz(fern,zz(.2,.27),zz(.4,.55),zz(.3,.46));
 }
-fern.receiveShadow=true;r.shadowMap.needsUpdate=true;
-boden.material.color.set(0x66772f);
-// Wasser mit Spiegelung des Abendhimmels und Wellen
+fern.receiveShadow=true;
+r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
+// Wasser mit Spiegelung und Wellen
 see.material=new THREE.ShaderMaterial({uniforms:{zeit},
  vertexShader:`varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
  fragmentShader:`uniform float zeit;varying vec3 w;void main(){
@@ -307,7 +355,6 @@ function bild(t){
  const a=ruhig?0:Math.sin(t*.00008)*.5;
  cam.position.set(Math.sin(a)*54,11,Math.cos(a)*54);cam.lookAt(0,4,0);
  wind.value=ruhig?0:t*.002;
- wolken.rotation.y=ruhig?0:t*.00002;
  for(const f of tiere)f(t*.001);
  zeit.value=ruhig?0:t*.001;
  r.render(sz,cam);requestAnimationFrame(bild);
